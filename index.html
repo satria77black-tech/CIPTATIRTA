@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 <style>
 :root{
   --ink:#0f172a;
@@ -319,6 +320,23 @@ textarea{min-height:80px;resize:vertical}
   font-size:12px;
   font-weight:700;
   margin-top:8px;
+}
+
+/* QR Scanner Box */
+.qr-reader-frame{
+  width:100%;
+  min-height:240px;
+  border-radius:14px;
+  overflow:hidden;
+  background:#0f172a;
+  border:1.5px solid var(--line);
+  margin-top:8px;
+}
+.qr-reader-frame video{
+  width:100%!important;
+  height:auto!important;
+  border-radius:12px;
+  object-fit:cover;
 }
 
 /* Athlete Digital ID Card */
@@ -651,7 +669,7 @@ textarea{min-height:80px;resize:vertical}
 (()=>{
 'use strict';
 
-const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v5';
+const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v6';
 const URL_KEY = 'cipta-tirta-gas-api-url';
 const SESSION_KEY = 'cipta-tirta-active-session';
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -659,7 +677,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 // ==========================================
 // KONFIGURASI URL DATABASE GOOGLE SHEETS
 // ==========================================
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyVA16WN_VJ2RGAoLABbbRxtThrGa2WcX8qLFk6n8r9mtatiZ-573OZPk2IU5q7iTVR/exec';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw8NklKcJfI9hcm6HENxSM0-d8i4nCcLIgoY3keJz_iFnYa3nDHPMv_gBaBKEUnN6gIWA/exec';
 
 let apiUrl = localStorage.getItem(URL_KEY) || (DEFAULT_API_URL.includes('TEMPEL_KODE') ? '' : DEFAULT_API_URL);
 let isOnlineConnected = false;
@@ -841,7 +859,6 @@ function fmtBytes(bytes){
   return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
 }
 
-// Konversi string waktu renang "MM:SS.ms" atau "SS.ms" menjadi total detik
 function parseSwimTimeToSeconds(str){
   if(!str) return null;
   const clean = String(str).trim().replace(',', '.');
@@ -855,7 +872,6 @@ function parseSwimTimeToSeconds(str){
   return !isNaN(s) ? s : null;
 }
 
-// Ekspor Array Objek ke File CSV (Kompatibel Microsoft Excel Indonesia)
 function exportToCsv(filename, headers, rowsArray){
   const sep = ';';
   const lines = [headers.join(sep)];
@@ -863,8 +879,9 @@ function exportToCsv(filename, headers, rowsArray){
     const line = r.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(sep);
     lines.push(line);
   });
-  const bom = '\uFEFF';
-  const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const bom = '﻿';
+  const blob = new Blob([bom + lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -1215,9 +1232,10 @@ function openAthleteCardModal(userObj){
 }
 
 // ==========================================
-// MODAL SCAN / INPUT CEPAT QR ABSENSI KOLAM
+// MODAL SCAN / INPUT CEPAT QR ABSENSI KOLAM (SEMUA HP / IOS & ANDROID)
 // ==========================================
 function openQrAttendanceModal(){
+  const readerContainerId = 'html5QrReaderMount_' + Date.now();
   const html = `
     <form id="formQrAbs">
       <div class="grid2">
@@ -1225,9 +1243,15 @@ function openQrAttendanceModal(){
         <div class="field"><label>Sesi Latihan</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
       </div>
 
-      <div id="qrCameraBox" style="margin-bottom:12px;text-align:center">
-        <button type="button" class="btn teal" id="btnStartQrCam" style="width:100%">📷 Aktifkan Kamera Scan QR Kartu Atlet</button>
-        <video id="qrVideoPreview" class="hidden" playsinline style="width:100%;max-height:240px;border-radius:14px;background:#000;margin-top:8px;object-fit:cover"></video>
+      <div id="qrCameraBox" style="margin-bottom:12px">
+        <div class="row" style="margin-bottom:8px">
+          <button type="button" class="btn teal" id="btnStartQrCam" style="flex:1">📷 Aktifkan Kamera Scan QR</button>
+          <button type="button" class="btn danger hidden" id="btnStopQrCam">⏹ Matikan Kamera</button>
+        </div>
+        <div id="qrCamStatus" style="font-size:12px;color:var(--muted);margin-bottom:6px">
+          Mendukung kamera HP Android & iPhone (Safari/Chrome) lewat koneksi HTTPS.
+        </div>
+        <div id="${readerContainerId}" class="qr-reader-frame hidden"></div>
       </div>
 
       <div class="field">
@@ -1241,20 +1265,43 @@ function openQrAttendanceModal(){
     </form>
   `;
 
-  let videoStream = null;
-  let scanTimer = null;
+  let html5QrScanner = null;
+  let isScannerRunning = false;
+  let lastCode = '';
+  let lastTime = 0;
 
-  const stopCamera = () => {
-    if(scanTimer) clearInterval(scanTimer);
-    if(videoStream){
-      videoStream.getTracks().forEach(t => t.stop());
-      videoStream = null;
+  const stopCamera = async () => {
+    const btnStart = modal.querySelector('#btnStartQrCam');
+    const btnStop = modal.querySelector('#btnStopQrCam');
+    const mountEl = modal.querySelector('#' + readerContainerId);
+
+    if(html5QrScanner && isScannerRunning){
+      try {
+        await html5QrScanner.stop();
+        html5QrScanner.clear();
+      } catch(err) {}
+    }
+    isScannerRunning = false;
+    html5QrScanner = null;
+
+    if(mountEl) mountEl.classList.add('hidden');
+    if(btnStop) btnStop.classList.add('hidden');
+    if(btnStart){
+      btnStart.disabled = false;
+      btnStart.textContent = '📷 Aktifkan Kamera Scan QR';
     }
   };
 
-  const modal = dialog('📷 Scan QR Code Absensi Kolam', html, null, '540px', stopCamera);
+  const modal = dialog('📷 Scan QR Code Absensi Kolam', html, null, '540px', () => {
+    stopCamera();
+  });
+
   const inpCode = modal.querySelector('#inpQrCodeManual');
   const logBox = modal.querySelector('#qrScanLog');
+  const statusEl = modal.querySelector('#qrCamStatus');
+  const btnStartCam = modal.querySelector('#btnStartQrCam');
+  const btnStopCam = modal.querySelector('#btnStopQrCam');
+  const mountEl = modal.querySelector('#' + readerContainerId);
   inpCode.focus();
 
   const processScannedCode = async (rawCode) => {
@@ -1273,7 +1320,6 @@ function openQrAttendanceModal(){
     const tgl = modal.querySelector('[name="tanggal"]').value;
     const sesi = modal.querySelector('[name="sesi"]').value;
 
-    // Cegah double scan pada hari dan sesi yang sama
     const dup = (db.Absensi_Kolam || []).some(
       a => a.nama_atlet === athlete.nama && String(a.tanggal).startsWith(tgl) && a.sesi === sesi
     );
@@ -1310,43 +1356,62 @@ function openQrAttendanceModal(){
     processScannedCode(inpCode.value);
   };
 
-  modal.querySelector('#btnStartQrCam').onclick = async () => {
-    const btnCam = modal.querySelector('#btnStartQrCam');
-    const video = modal.querySelector('#qrVideoPreview');
+  btnStopCam.onclick = () => {
+    stopCamera();
+    statusEl.textContent = 'Kamera dimatikan.';
+  };
 
-    if(!('BarcodeDetector' in window)){
-      alert('Browser Anda tidak mendukung pemindaian kamera QR langsung. Silakan gunakan alat barcode scanner USB/Bluetooth atau ketik kode ID anggota pada kolom di bawah.');
+  btnStartCam.onclick = async () => {
+    if(typeof Html5Qrcode === 'undefined'){
+      statusEl.innerHTML = '<span style="color:var(--rose);font-weight:700">Pustaka kamera belum termuat. Periksa koneksi internet lalu muat ulang halaman, atau gunakan input kode manual di bawah.</span>';
       return;
     }
 
+    if(window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1'){
+      statusEl.innerHTML = '<span style="color:var(--rose);font-weight:700">Akses kamera memerlukan koneksi HTTPS. Buka situs melalui alamat https:// atau ketik kode ID di kolom bawah.</span>';
+      return;
+    }
+
+    btnStartCam.disabled = true;
+    btnStartCam.textContent = '⏳ Menyiapkan Kamera...';
+    statusEl.textContent = 'Meminta izin kamera ke perangkat...';
+    mountEl.classList.remove('hidden');
+
     try {
-      videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      video.srcObject = videoStream;
-      await video.play();
-      video.classList.remove('hidden');
-      btnCam.textContent = '🟢 Kamera Aktif — Arahkan ke QR Code Kartu Atlet';
-      btnCam.disabled = true;
+      if(!html5QrScanner){
+        html5QrScanner = new Html5Qrcode(readerContainerId);
+      }
 
-      const detector = new BarcodeDetector({ formats: ['qr_code'] });
-      let lastCode = '';
-      let lastTime = 0;
+      const onDecodeSuccess = decodedText => {
+        const now = Date.now();
+        if(decodedText !== lastCode || now - lastTime > 3500){
+          lastCode = decodedText;
+          lastTime = now;
+          processScannedCode(decodedText);
+        }
+      };
 
-      scanTimer = setInterval(async () => {
-        try {
-          const codes = await detector.detect(video);
-          if(codes.length > 0){
-            const val = codes[0].rawValue;
-            const now = Date.now();
-            if(val !== lastCode || now - lastTime > 4000){
-              lastCode = val;
-              lastTime = now;
-              processScannedCode(val);
-            }
-          }
-        } catch(err) {}
-      }, 600);
+      const scanConfig = {
+        fps: 10,
+        qrbox: { width: 210, height: 210 },
+        aspectRatio: 1.0
+      };
+
+      await html5QrScanner.start(
+        { facingMode: 'environment' },
+        scanConfig,
+        onDecodeSuccess,
+        () => {}
+      );
+
+      isScannerRunning = true;
+      btnStartCam.textContent = '🟢 Kamera Belakang Aktif';
+      btnStopCam.classList.remove('hidden');
+      statusEl.textContent = 'Arahkan kamera ke QR Code pada Kartu Anggota atlet.';
     } catch(err) {
-      alert('Tidak dapat mengakses kamera: ' + err.message);
+      await stopCamera();
+      const errMsg = String(err && err.message ? err.message : err || '');
+      statusEl.innerHTML = `<span style="color:var(--rose);font-weight:700">Kamera tidak dapat diakses (${esc(errMsg || 'izin ditolak / tidak tersedia')}). Pastikan izin kamera di browser HP sudah diizinkan, atau masukkan kode ID atlet di kolom bawah.</span>`;
     }
   };
 }
@@ -1373,7 +1438,6 @@ function buildProgressChartHtml(records){
   const maxS = Math.max(...secs);
   const span = (maxS - minS) || 1;
 
-  // Pada renang, waktu lebih kecil (lebih cepat) berada di posisi lebih tinggi pada grafik
   const points = valid.map((v, idx) => {
     const x = padL + (idx / (valid.length - 1)) * innerW;
     const norm = (v.sec - minS) / span;
@@ -1429,22 +1493,35 @@ function openRegistrationPdfModal(regItem, isPublicSubmit = false){
   const waLabel = isPublicSubmit ? '💬 Kirim ke WA Admin' : `💬 Kirim ke WA (${esc(regItem.no_wa)})`;
   const waMsg = isPublicSubmit
     ? encodeURIComponent(
-        `Halo Admin *${clubName}*,\n` +
-        `Saya telah mengisi Formulir Pendaftaran Online:\n` +
-        `• No. Registrasi: *${regItem.no_reg}*\n` +
-        `• Nama Calon Atlet: *${regItem.nama_lengkap}*\n` +
-        `• Kelompok Umur: ${regItem.kelompok_umur}\n` +
-        `• Program Pilihan: ${regItem.program_pilihan} (${regItem.sesi_pilihan})\n` +
-        `• Berkas Akta & Pas Foto: ${hasAkta || hasFoto ? 'Sudah diunggah ke sistem' : 'Menyusul'}\n` +
+        `Halo Admin *${clubName}*,
+` +
+        `Saya telah mengisi Formulir Pendaftaran Online:
+` +
+        `• No. Registrasi: *${regItem.no_reg}*
+` +
+        `• Nama Calon Atlet: *${regItem.nama_lengkap}*
+` +
+        `• Kelompok Umur: ${regItem.kelompok_umur}
+` +
+        `• Program Pilihan: ${regItem.program_pilihan} (${regItem.sesi_pilihan})
+` +
+        `• Berkas Akta & Pas Foto: ${hasAkta || hasFoto ? 'Sudah diunggah ke sistem' : 'Menyusul'}
+` +
         `Terlampir dokumen PDF bukti pendaftaran resmi. Mohon informasi jadwal tes/latihan perdana. Terima kasih! 🙏`
       )
     : encodeURIComponent(
-        `Halo Bapak/Ibu *${regItem.nama_ortu}*,\n` +
-        `Berikut kami kirimkan salinan PDF *Formulir & Bukti Pendaftaran Anggota* dari *${clubName}*:\n` +
-        `• No. Registrasi: *${regItem.no_reg}*\n` +
-        `• Nama Atlet: *${regItem.nama_lengkap}*\n` +
-        `• Program: ${regItem.program_pilihan}\n` +
-        `• Status: *${regItem.status_pendaftaran}*\n` +
+        `Halo Bapak/Ibu *${regItem.nama_ortu}*,
+` +
+        `Berikut kami kirimkan salinan PDF *Formulir & Bukti Pendaftaran Anggota* dari *${clubName}*:
+` +
+        `• No. Registrasi: *${regItem.no_reg}*
+` +
+        `• Nama Atlet: *${regItem.nama_lengkap}*
+` +
+        `• Program: ${regItem.program_pilihan}
+` +
+        `• Status: *${regItem.status_pendaftaran}*
+` +
         `Terima kasih! 🏊‍♂️`
       );
 
@@ -1634,15 +1711,26 @@ function openInvoiceModal(invItem){
 
   const waTarget = formatWaNumber(hpAtlet);
   const waMsg = encodeURIComponent(
-    `*INVOICE PEMBAYARAN IURAN*\n` +
-    `*${clubName}*\n\n` +
-    `• No. Invoice: *${noInvoice}*\n` +
-    `• Nama Atlet: *${invItem.nama_atlet}* (${ku})\n` +
-    `• Periode Bulan: *${invItem.bulan}*\n` +
-    `• Nominal Tagihan: *${fmtRupiah(nominalVal)}*\n` +
-    `• Status: *${lunas ? '✅ LUNAS' : '⏳ BELUM LUNAS'}*\n` +
-    (lunas ? `• Tgl Bayar: ${fmtDate(invItem.tanggal_bayar)} (${invItem.metode})\n` : `• Rekening Transfer: ${infoRekening}\n`) +
-    `\nTerlampir dokumen PDF invoice resmi. Terima kasih! 🙏`
+    `*INVOICE PEMBAYARAN IURAN*
+` +
+    `*${clubName}*
+
+` +
+    `• No. Invoice: *${noInvoice}*
+` +
+    `• Nama Atlet: *${invItem.nama_atlet}* (${ku})
+` +
+    `• Periode Bulan: *${invItem.bulan}*
+` +
+    `• Nominal Tagihan: *${fmtRupiah(nominalVal)}*
+` +
+    `• Status: *${lunas ? '✅ LUNAS' : '⏳ BELUM LUNAS'}*
+` +
+    (lunas ? `• Tgl Bayar: ${fmtDate(invItem.tanggal_bayar)} (${invItem.metode})
+` : `• Rekening Transfer: ${infoRekening}
+`) +
+    `
+Terlampir dokumen PDF invoice resmi. Terima kasih! 🙏`
   );
 
   const invoiceHtml = `
@@ -2220,7 +2308,8 @@ function renderRegistrationForm(){
 
       openRegistrationPdfModal(newReg, true);
     } catch(err) {
-      alert('Terjadi kendala saat mengunggah berkas:\n' + err.message);
+      alert('Terjadi kendala saat mengunggah berkas:
+' + err.message);
     } finally {
       btnSubmit.disabled = false;
       btnSubmit.textContent = origText;
