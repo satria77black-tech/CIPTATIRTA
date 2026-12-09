@@ -1,0 +1,3027 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0284c7">
+<title>CIPTA TIRTA SWIMMING SCHOOL — Portal Manajemen & Pendaftaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<style>
+:root{
+  --ink:#0f172a;
+  --muted:#64748b;
+  --primary:#0284c7;
+  --secondary:#0d9488;
+  --primary-soft:#f0f9ff;
+  --amber:#f59e0b;
+  --amber-soft:#fffbeb;
+  --rose:#e11d48;
+  --rose-soft:#fff1f2;
+  --emerald:#059669;
+  --emerald-soft:#ecfdf5;
+  --bg:#f4f9fc;
+  --white:#ffffff;
+  --line:#e2e8f0;
+  --shadow:0 10px 28px rgba(15,23,42,0.06);
+  --shadow-hover:0 16px 36px rgba(2,132,199,0.16);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.5;min-height:100vh;background-attachment:fixed;background-size:cover;background-position:center}
+h1,h2,h3,.brand{font-family:'Outfit',system-ui,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.app{min-height:100vh}
+
+/* Background Presets */
+body.bg-clean{background-color:#f4f9fc;background-image:none}
+body.bg-cream{background-color:#fdfbf7;background-image:none}
+body.bg-gradient{background:linear-gradient(135deg,#e0f2fe 0%,#f0fdfa 50%,#fef3c7 100%)}
+body.bg-wave{
+  background-color:#f0f9ff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80' viewBox='0 0 160 80'%3E%3Cpath d='M0 40 Q 40 15, 80 40 T 160 40' fill='none' stroke='%23bae6fd' stroke-width='2' opacity='0.55'/%3E%3Cpath d='M0 65 Q 40 40, 80 65 T 160 65' fill='none' stroke='%2399f6e4' stroke-width='2' opacity='0.45'/%3E%3C/svg%3E");
+}
+
+/* Topbar */
+.topbar{
+  height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 clamp(16px,4vw,40px);
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:17px;letter-spacing:.01em;color:var(--ink)}
+.brandmark{
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:22px;
+  box-shadow:0 8px 18px rgba(2,132,199,0.25);
+  flex-shrink:0;
+  overflow:hidden;
+}
+.brandmark img{width:100%;height:100%;object-fit:cover;background:white}
+.brand small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:10.5px;color:var(--primary);letter-spacing:.07em;font-weight:800;text-transform:uppercase}
+.topright{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:38px;
+  height:38px;
+  border-radius:12px;
+  background:var(--primary-soft);
+  display:grid;
+  place-items:center;
+  font-weight:800;
+  font-size:19px;
+  border:1.5px solid var(--line);
+}
+.sync-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:20px;
+  font-size:11.5px;
+  font-weight:700;
+  border:1px solid var(--line);
+  background:white;
+}
+.sync-pill.online{background:var(--emerald-soft);color:#065f46;border-color:#a7f3d0}
+.sync-pill.offline{background:var(--amber-soft);color:#92400e;border-color:#fde68a}
+
+/* Layout & Sidebar */
+.layout{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1540px;margin:auto;min-height:calc(100vh - 76px)}
+aside{padding:22px 14px;background:rgba(255,255,255,0.94);backdrop-filter:blur(8px);border-right:1px solid var(--line)}
+.club-tag{
+  padding:15px;
+  margin-bottom:18px;
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(2,132,199,0.08),rgba(13,148,136,0.08));
+  font-weight:800;
+  font-family:'Outfit',sans-serif;
+  color:var(--primary);
+  border:1px solid rgba(2,132,199,0.22);
+  font-size:14px;
+}
+.club-tag small{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--muted);margin-top:4px;font-size:11.5px}
+.nav{display:grid;gap:5px}
+.nav button{
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--muted);
+  border-radius:12px;
+  padding:10px 13px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  transition:all .16s ease;
+}
+.nav-left{display:flex;align-items:center;gap:10px}
+.nav button:hover{background:rgba(2,132,199,0.08);color:var(--primary)}
+.nav button.active{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:white;
+  font-weight:700;
+  box-shadow:0 6px 16px rgba(2,132,199,0.24);
+}
+.nav .emoji{font-size:18px;width:22px;text-align:center}
+.nav-badge{
+  background:var(--rose);
+  color:white;
+  font-size:10.5px;
+  font-weight:800;
+  padding:2px 7px;
+  border-radius:20px;
+}
+.nav button.active .nav-badge{background:white;color:var(--primary)}
+
+main{padding:clamp(18px,3vw,34px);min-width:0}
+
+/* Hero Banner */
+.welcome{
+  position:relative;
+  overflow:hidden;
+  padding:30px;
+  border-radius:24px;
+  background:linear-gradient(125deg,var(--primary) 0%,var(--secondary) 100%);
+  color:white;
+  box-shadow:0 16px 36px rgba(15,23,42,0.16);
+  margin-bottom:22px;
+}
+.welcome:after{
+  content:'🏊‍♂️🌊🏅';
+  position:absolute;
+  right:28px;
+  top:24px;
+  font-size:38px;
+  opacity:.9;
+}
+.welcome h1{font-size:clamp(22px,2.7vw,32px);line-height:1.2;margin:0 0 8px;max-width:680px;font-weight:800;color:#ffffff}
+.welcome p{margin:0;color:rgba(255,255,255,0.9);font-weight:500;font-size:14.5px}
+.pill{
+  display:inline-flex;
+  margin-bottom:12px;
+  padding:5px 13px;
+  border-radius:30px;
+  background:rgba(255,255,255,0.2);
+  backdrop-filter:blur(6px);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.06em;
+  color:#ffffff;
+}
+
+/* Header & Controls */
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px;flex-wrap:wrap}
+.pagehead h1{margin:0;font-size:26px;font-weight:800;color:var(--ink)}
+.pagehead p{margin:3px 0 0;color:var(--muted);font-weight:500}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}
+.stat,.card,.feature{background:rgba(255,255,255,0.96);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stat{display:flex;align-items:center;gap:14px;transition:transform .18s ease}
+.stat:hover{transform:translateY(-2px)}
+.staticon{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:23px;flex-shrink:0}
+.stat strong{font-size:23px;display:block;line-height:1.15;font-family:'Outfit',sans-serif}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+
+/* Grid & Cards */
+.section-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;margin:24px 0 12px;color:var(--ink)}
+.features{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:15px}
+.feature{
+  text-align:left;
+  color:var(--ink);
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.feature:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--primary)}
+.feature .ico{font-size:32px;display:inline-block;margin-bottom:8px}
+.feature h3{margin:4px 0 6px;font-size:17px;font-weight:800}
+.feature p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+.feature-badge{align-self:flex-start;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(2,132,199,0.1);color:var(--primary)}
+
+/* Tables */
+.card{margin:15px 0}
+.card h2{margin:0 0 14px;font-size:19px;font-weight:800}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px}
+th,td{text-align:left;padding:13px 11px;border-bottom:1px solid #f1f5f9}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800;background:#f8fafc}
+td{font-size:13.5px;vertical-align:middle}
+
+/* Badges */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  border-radius:30px;
+  padding:4px 10px;
+  font-size:11.5px;
+  font-weight:700;
+  background:#f1f5f9;
+  color:#334155;
+}
+.badge.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.badge.info{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.badge.warn{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.badge.danger{background:#ffe4e6;color:#be123c;border:1px solid #fecdd3}
+
+.pb-time{
+  display:inline-block;
+  font-family:'Outfit',monospace;
+  font-weight:800;
+  font-size:14px;
+  padding:4px 10px;
+  border-radius:8px;
+  background:#0f172a;
+  color:#38bdf8;
+  letter-spacing:.03em;
+}
+
+.fmt-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800;text-transform:uppercase}
+.fmt-yt{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.fmt-url{background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd}
+
+/* Buttons */
+.btn{border:0;padding:9px 15px;border-radius:11px;font-weight:700;background:rgba(2,132,199,0.1);color:var(--primary);transition:.15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{filter:brightness(.95);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;box-shadow:0 4px 12px rgba(2,132,199,0.24)}
+.btn.teal{background:linear-gradient(135deg,#0d9488,#14b8a6);color:white}
+.btn.amber{background:#fef3c7;color:#92400e}
+.btn.danger{background:var(--rose-soft);color:var(--rose)}
+.btn.small{padding:6px 11px;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{padding:36px;text-align:center;color:var(--muted);font-weight:600}
+.notice{padding:14px 16px;border-radius:14px;background:rgba(2,132,199,0.08);color:var(--ink);border:1px solid rgba(2,132,199,0.22);font-weight:600;margin:12px 0}
+.stars{color:#f59e0b;font-size:15px;letter-spacing:1.5px}
+
+/* Forms & File Upload Box */
+.field{display:grid;gap:5px;margin-bottom:13px}
+.field label{font-size:12px;font-weight:700;color:var(--ink)}
+input,select,textarea{width:100%;border:1.5px solid #cbd5e1;border-radius:11px;padding:9px 13px;background:white;color:var(--ink);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{min-height:80px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.clubitem{padding:15px;border-radius:14px;background:#f8fafc;border:1px solid var(--line)}
+.clubitem b{display:block;font-size:11px;color:var(--primary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+
+.upload-box{
+  border:2px dashed #94a3b8;
+  border-radius:14px;
+  padding:14px;
+  background:#f8fafc;
+  transition:border-color .2s,background .2s;
+}
+.upload-box:hover{border-color:var(--primary);background:#f0f9ff}
+.upload-meta{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.file-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:8px;
+  background:var(--emerald-soft);
+  color:#065f46;
+  border:1px solid #6ee7b7;
+  font-size:12px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+/* Theme Swatch Selector */
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:10px 0}
+.swatch-btn{
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:10px 12px;
+  background:white;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  font-weight:700;
+  font-size:12.5px;
+}
+.swatch-btn.active{border-color:var(--primary);background:rgba(2,132,199,0.06)}
+.swatch-dot{width:24px;height:24px;border-radius:8px;flex-shrink:0}
+
+/* Settings Tabs */
+.tab-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tab-btn{
+  border:1px solid var(--line);
+  background:white;
+  color:var(--muted);
+  padding:8px 14px;
+  border-radius:11px;
+  font-weight:700;
+  font-size:13px;
+}
+.tab-btn.active{
+  background:var(--primary);
+  color:white;
+  border-color:var(--primary);
+}
+
+/* Printable Sheet Styling (Invoice & Registration PDF) */
+.doc-sheet{
+  background:#ffffff;
+  color:#0f172a;
+  border:1px solid #cbd5e1;
+  border-radius:12px;
+  padding:26px 28px;
+  font-family:'Plus Jakarta Sans',sans-serif;
+  position:relative;
+  overflow:hidden;
+}
+.inv-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:16px;
+  border-bottom:3px solid var(--primary);
+  padding-bottom:14px;
+  margin-bottom:16px;
+}
+.inv-club{display:flex;align-items:center;gap:12px}
+.inv-logo{
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  background:var(--primary);
+  color:white;
+  display:grid;
+  place-items:center;
+  font-size:25px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.inv-logo img{width:100%;height:100%;object-fit:cover;background:white}
+.inv-title-box{text-align:right}
+.inv-title-box h2{margin:0;font-size:21px;letter-spacing:.03em;color:var(--primary);font-weight:800}
+.inv-meta{font-size:11.5px;color:#475569;margin-top:4px;line-height:1.5}
+.inv-parties{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:16px;
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+  padding:13px 15px;
+  margin-bottom:16px;
+  font-size:12.5px;
+}
+.inv-table{width:100%;border-collapse:collapse;margin-bottom:14px;min-width:0!important}
+.inv-table th{background:var(--primary);color:white;font-size:11px;padding:9px 11px;text-align:left}
+.inv-table td{padding:9px 11px;border-bottom:1px solid #e2e8f0;font-size:12.5px;vertical-align:top}
+.reg-sec-bar{
+  background:#f1f5f9;
+  color:#0f172a;
+  font-family:'Outfit',sans-serif;
+  font-weight:800;
+  font-size:12px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:7px 11px;
+  border-left:4px solid var(--primary);
+  margin:14px 0 8px;
+}
+.reg-kv-table{width:100%;border-collapse:collapse;margin-bottom:8px;min-width:0!important}
+.reg-kv-table td{padding:6px 8px;border-bottom:1px dashed #e2e8f0;font-size:12.5px;vertical-align:top}
+.reg-kv-label{width:34%;color:#475569;font-weight:600}
+.reg-kv-sep{width:14px;color:#64748b;font-weight:700}
+.reg-kv-val{font-weight:700;color:#0f172a}
+
+.inv-summary{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:18px;
+  margin-top:10px;
+}
+.inv-terbilang{
+  flex:1;
+  background:#f0f9ff;
+  border-left:4px solid var(--primary);
+  padding:10px 14px;
+  border-radius:0 8px 8px 0;
+  font-size:12px;
+  color:#0c4a6e;
+}
+.inv-totals{width:240px;font-size:13px}
+.inv-totals-row{display:flex;justify-content:space-between;padding:5px 0;color:#475569}
+.inv-totals-grand{
+  display:flex;
+  justify-content:space-between;
+  padding:9px 12px;
+  margin-top:6px;
+  background:var(--primary);
+  color:white;
+  border-radius:8px;
+  font-weight:800;
+  font-size:15px;
+}
+.inv-stamp{
+  display:inline-block;
+  padding:5px 13px;
+  border-radius:8px;
+  font-family:'Outfit',sans-serif;
+  font-weight:800;
+  font-size:13px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  margin-top:6px;
+}
+.inv-stamp.paid{border:2px solid #16a34a;color:#15803d;background:#dcfce7}
+.inv-stamp.unpaid{border:2px solid #dc2626;color:#b91c1c;background:#fee2e2}
+.inv-stamp.pending{border:2px solid #d97706;color:#b45309;background:#fef3c7}
+.inv-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:16px;
+  margin-top:20px;
+  padding-top:12px;
+  border-top:1px dashed #cbd5e1;
+  font-size:11.5px;
+}
+.inv-sign{text-align:center;min-width:175px}
+.inv-sign-line{margin-top:44px;border-top:1px solid #334155;padding-top:4px;font-weight:700}
+
+/* Responsive Video */
+.video-responsive{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;background:#000}
+.video-responsive iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+
+/* Login & Public Registration Page */
+.login{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  background:linear-gradient(135deg,rgba(224,242,254,0.88) 0%,rgba(204,251,241,0.88) 100%);
+}
+.loginhero{padding:clamp(28px,5vw,76px);display:flex;flex-direction:column;justify-content:center}
+.loginhero h1{font-size:clamp(32px,4.8vw,54px);line-height:1.08;margin:22px 0 14px;max-width:640px;font-weight:800;color:var(--ink)}
+.loginhero p{font-size:16px;max-width:520px;color:#334155;font-weight:500;line-height:1.6}
+.loginbox{background:rgba(255,255,255,0.55);backdrop-filter:blur(10px);display:grid;place-items:center;padding:24px}
+.loginform{width:min(445px,100%);padding:30px;border-radius:24px;background:white;box-shadow:0 24px 60px rgba(15,23,42,0.14);border:1px solid rgba(255,255,255,0.9)}
+.loginform h2{font-size:25px;margin:0 0 4px;font-weight:800;color:var(--ink)}
+.loginform>p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.err{min-height:20px;color:var(--rose);font-size:12.5px;font-weight:700}
+.loginform .btn.primary{width:100%;padding:12px;font-size:15px;margin-top:4px}
+.reg-cta{
+  margin-top:16px;
+  padding:14px;
+  border-radius:16px;
+  background:linear-gradient(135deg,rgba(2,132,199,0.08),rgba(13,148,136,0.12));
+  border:1.5px dashed var(--primary);
+  text-align:center;
+}
+.reg-cta p{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.demo{margin-top:14px;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;font-size:12px;color:var(--muted);line-height:1.6}
+
+/* Public Standalone Registration View */
+.reg-page{
+  min-height:100vh;
+  padding:24px 16px 48px;
+  background:linear-gradient(135deg,rgba(224,242,254,0.85),rgba(204,251,241,0.85));
+}
+.reg-container{
+  max-width:840px;
+  margin:0 auto;
+  background:white;
+  border-radius:24px;
+  padding:clamp(20px,4vw,38px);
+  box-shadow:0 24px 60px rgba(15,23,42,0.12);
+  border:1px solid var(--line);
+}
+.form-section-title{
+  font-family:'Outfit',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  color:var(--primary);
+  margin:22px 0 12px;
+  padding-bottom:6px;
+  border-bottom:2px solid var(--primary-soft);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#0f172a;
+  color:white;
+  padding:11px 18px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,0.22);
+  z-index:1000;
+}
+
+@media print{
+  body *{visibility:hidden}
+  #invoicePrintableArea, #invoicePrintableArea *,
+  #regPrintableArea, #regPrintableArea *{visibility:visible}
+  #invoicePrintableArea, #regPrintableArea{
+    position:fixed;
+    left:0;
+    top:0;
+    width:100%;
+    border:0!important;
+    box-shadow:none!important;
+    padding:10px!important;
+  }
+}
+
+@media(max-width:960px){
+  .layout{grid-template-columns:1fr}
+  aside{position:sticky;top:76px;z-index:40;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .club-tag{display:none}
+  .nav{display:flex;width:max-content}
+  .nav button{white-space:nowrap}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:680px){
+  .login{grid-template-columns:1fr}
+  .loginhero{padding:24px 20px 10px}
+  .loginbox{padding:10px 16px 24px;background:transparent}
+  .loginform{padding:22px}
+  .stats{grid-template-columns:1fr}
+  .grid2,.grid3,.inv-parties{grid-template-columns:1fr}
+  .inv-header,.inv-summary,.inv-footer{flex-direction:column}
+  .inv-title-box{text-align:left}
+  .who{display:none}
+}
+</style>
+</head>
+<body class="bg-wave">
+<div id="root"></div>
+
+<script>
+(()=>{
+'use strict';
+
+const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v3';
+const URL_KEY = 'cipta-tirta-gas-api-url';
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
+// ==========================================
+// KONFIGURASI URL DATABASE GOOGLE SHEETS
+// ==========================================
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw8NklKcJfI9hcm6HENxSM0-d8i4nCcLIgoY3keJz_iFnYa3nDHPMv_gBaBKEUnN6gIWA/exec';
+
+let apiUrl = localStorage.getItem(URL_KEY) || (DEFAULT_API_URL.includes('TEMPEL_KODE') ? '' : DEFAULT_API_URL);
+let isOnlineConnected = false;
+let currentUser = null;
+let activeMenu = 'Beranda';
+let settingsTab = 'umum';
+let publicView = 'login';
+const root = document.querySelector('#root');
+
+const THEME_PRESETS = [
+  { id: 'ocean', name: 'Ocean Blue & Teal', primary: '#0284c7', secondary: '#0d9488' },
+  { id: 'navy', name: 'Deep Navy & Gold', primary: '#1e3a8a', secondary: '#d97706' },
+  { id: 'coral', name: 'Aqua & Coral Sunset', primary: '#0891b2', secondary: '#ea580c' },
+  { id: 'emerald', name: 'Emerald Lagoon', primary: '#059669', secondary: '#0284c7' },
+  { id: 'royal', name: 'Royal Indigo & Cyan', primary: '#4f46e5', secondary: '#06b6d4' }
+];
+
+const defaultSettings = [
+  { kunci: 'nama_klub', nilai: 'CIPTA TIRTA SWIMMING SCHOOL' },
+  { kunci: 'tagline', nilai: 'Mencetak Perenang Tangguh, Berteknik Tinggi, dan Sportif' },
+  { kunci: 'hero_judul', nilai: 'Melaju Cepat, Berteknik & Berprestasi!' },
+  { kunci: 'alamat_kolam', nilai: 'Kolam Renang Cipta Tirta Aquatic Center, Indonesia' },
+  { kunci: 'kepala_pelatih', nilai: 'Coach Hendra Wijaya, S.Or' },
+  { kunci: 'musim_aktif', nilai: '2026/2027' },
+  { kunci: 'wa_admin', nilai: '6281200000001' },
+  { kunci: 'info_rekening', nilai: 'Bank BCA 1234567890 a.n. Cipta Tirta Swimming School' },
+  { kunci: 'nominal_iuran_default', nilai: '350000' },
+  { kunci: 'status_pendaftaran_buka', nilai: 'Buka' },
+  { kunci: 'wajib_berkas_pendaftaran', nilai: 'Wajib' },
+  { kunci: 'catatan_pendaftaran', nilai: 'Unggah Akta Lahir / KK dan Pas Foto terbaru berformat JPG, PNG, atau PDF (Maksimal 10 MB per file).' },
+  { kunci: 'logo_klub', nilai: '' },
+  { kunci: 'tema_warna', nilai: '#0284c7' },
+  { kunci: 'tema_sekunder', nilai: '#0d9488' },
+  { kunci: 'bg_mode', nilai: 'wave' },
+  { kunci: 'bg_image', nilai: '' }
+];
+
+const seedData = {
+  Pengaturan: defaultSettings,
+  Pengguna: [
+    { id: 'u-admin', nama: 'Admin Cipta Tirta', username: 'admin', password: 'admin123', peran: 'Admin', kelompok_umur: '-', no_hp: '081200000001' },
+    { id: 'u-coach', nama: 'Coach Hendra Wijaya', username: 'pelatih', password: 'pelatih123', peran: 'Pelatih', kelompok_umur: '-', no_hp: '081200000002' },
+    { id: 'u-atlet1', nama: 'Bima Pratama', username: 'bima', password: 'atlet123', peran: 'Atlet', kelompok_umur: 'KU-4 (10-11 Tahun)', no_hp: '081200000003' },
+    { id: 'u-atlet2', nama: 'Nadia Maharani', username: 'nadia', password: 'atlet123', peran: 'Atlet', kelompok_umur: 'KU-3 (12-13 Tahun)', no_hp: '081200000004' }
+  ],
+  Program_Latihan: [
+    { id: 'prg-1', kode: 'DASAR', nama_program: 'Pengenalan Air & Mengapung', ikon: '🛟', warna: '#38bdf8', deskripsi: 'Latihan pernapasan, meluncur, dan keberanian dasar di dalam air.' },
+    { id: 'prg-2', kode: 'BEBAS', nama_program: 'Gaya Bebas (Freestyle)', ikon: '🏊', warna: '#0284c7', deskripsi: 'Teknik kayuhan lengan, tendangan kaki flutter, dan napas samping.' },
+    { id: 'prg-3', kode: 'DADA', nama_program: 'Gaya Dada (Breaststroke)', ikon: '🐸', warna: '#0d9488', deskripsi: 'Koordinasi tarikan tangan, lecutan kaki katak, dan luncuran.' },
+    { id: 'prg-4', kode: 'PUNGGUNG', nama_program: 'Gaya Punggung (Backstroke)', ikon: '🌊', warna: '#6366f1', deskripsi: 'Posisi tubuh telentang sejajar permukaan air dan rotasi bahu.' },
+    { id: 'prg-5', kode: 'KUPU', nama_program: 'Gaya Kupu-Kupu (Butterfly)', ikon: '🦋', warna: '#f59e0b', deskripsi: 'Gerakan dolphin kick dan ayunan kedua lengan bersamaan.' },
+    { id: 'prg-6', kode: 'PRESTASI', nama_program: 'Tim Prestasi & Ketahanan (Endurance)', ikon: '🏆', warna: '#e11d48', deskripsi: 'Program interval speed, start block, flip turn, dan stamina lomba.' }
+  ],
+  Materi_Teknik: [
+    { id: 'mat-1', judul: 'Analisis Teknik Flip Turn Gaya Bebas', program: 'Gaya Bebas (Freestyle)', format: 'YOUTUBE', deskripsi: 'Video gerak lambat cara melakukan pembalikan cepat di dinding kolam.', url_sumber: 'https://www.youtube.com/watch?v=0k2Zzkw43e0' },
+    { id: 'mat-2', judul: 'Panduan Pemanasan & Peregangan Sebelum Masuk Kolam', program: 'Pengenalan Air & Mengapung', format: 'URL', deskripsi: 'Daftar gerakan dry-land warm up 15 menit untuk mencegah kram otot.', url_sumber: 'https://www.worldaquatics.com' }
+  ],
+  Evaluasi_Rekor: [
+    { id: 'ev-1', id_atlet: 'u-atlet1', nama_atlet: 'Bima Pratama', program: 'Gaya Bebas (Freestyle)', nomor_lomba: '50m Gaya Bebas', catatan_waktu: '00:34.25', skor_teknik: 92, bintang: 5, status_tingkat: 'Lulus Tingkat', catatan_pelatih: 'Luncuran start sangat baik, pertahankan ritme napas setiap 3 kayuhan.', tanggal: '2026-11-20' },
+    { id: 'ev-2', id_atlet: 'u-atlet2', nama_atlet: 'Nadia Maharani', program: 'Gaya Dada (Breaststroke)', nomor_lomba: '100m Gaya Dada', catatan_waktu: '01:28.40', skor_teknik: 88, bintang: 4, status_tingkat: 'Siap Lomba', catatan_pelatih: 'Lecutan kaki sudah kuat, perbaiki fase meluncur agar lebih hemat tenaga.', tanggal: '2026-11-21' }
+  ],
+  Absensi_Kolam: [
+    { id: 'abs-1', tanggal: '2026-11-22', nama_atlet: 'Bima Pratama', sesi: 'Sore (16.00 - 18.00)', status: 'Hadir', catatan: 'Menyelesaikan total jarak latihan 1.500 meter' },
+    { id: 'abs-2', tanggal: '2026-11-22', nama_atlet: 'Nadia Maharani', sesi: 'Sore (16.00 - 18.00)', status: 'Hadir', catatan: 'Fokus latihan kecepatan 50m sprint' }
+  ],
+  Iuran_Bulanan: [
+    { id: 'spp-1001', id_atlet: 'u-atlet1', nama_atlet: 'Bima Pratama', bulan: 'November 2026', nominal: 350000, status_bayar: 'Lunas', tanggal_bayar: '2026-11-05', metode: 'Transfer Bank' },
+    { id: 'spp-1002', id_atlet: 'u-atlet2', nama_atlet: 'Nadia Maharani', bulan: 'November 2026', nominal: 400000, status_bayar: 'Belum Lunas', tanggal_bayar: '-', metode: '-' }
+  ],
+  Jadwal_Kejuaraan: [
+    { id: 'jdw-1', tanggal: '2026-12-06', nama_agenda: 'Time Trial Internal Bulanan', lokasi: 'Kolam Renang Cipta Tirta', kategori: 'Uji Catatan Waktu' },
+    { id: 'jdw-2', tanggal: '2026-12-20', nama_agenda: 'Kejuaraan Renang Antar Klub Se-Provinsi', lokasi: 'Aquatic Center Provinsi', kategori: 'Kejuaraan Resmi' }
+  ],
+  Pendaftaran_Online: [
+    {
+      id: 'reg-demo-1',
+      no_reg: 'REG-2026-1001',
+      tanggal_daftar: '2026-11-23',
+      nama_lengkap: 'Kezia Putri Ananda',
+      nama_panggilan: 'Kezia',
+      jenis_kelamin: 'Perempuan',
+      tempat_lahir: 'Medan',
+      tanggal_lahir: '2016-05-14',
+      kelompok_umur: 'KU-4 (10-11 Tahun)',
+      asal_sekolah: 'SD Negeri 01 Nusantara',
+      alamat: 'Jl. Melati Indah No. 24',
+      nama_ortu: 'Budi Santoso',
+      no_wa: '081377889900',
+      kontak_darurat: 'Ibu Rina (081377889911)',
+      kemampuan_renang: 'Bisa mengapung & meluncur',
+      riwayat_kesehatan: 'Tidak ada',
+      program_pilihan: 'Gaya Bebas (Freestyle)',
+      sesi_pilihan: 'Sore (16.00 - 18.00)',
+      ukuran_kaos: 'Anak-L',
+      nama_file_akta: '',
+      link_akta: '',
+      nama_file_foto: '',
+      link_foto: '',
+      status_pendaftaran: 'Menunggu Verifikasi'
+    }
+  ]
+};
+
+let db;
+try {
+  const saved = localStorage.getItem(LOCAL_KEY);
+  db = saved ? JSON.parse(saved) : structuredClone(seedData);
+  if(!db.Pendaftaran_Online) db.Pendaftaran_Online = seedData.Pendaftaran_Online;
+  if(!db.Pengaturan) db.Pengaturan = defaultSettings;
+} catch(e) {
+  db = structuredClone(seedData);
+}
+
+const menuIcons = {
+  'Beranda': '🏠',
+  'Pendaftaran Baru': '📝',
+  'Profil Klub': '🏊',
+  'Anggota & Pelatih': '👥',
+  'Program Latihan': '🌊',
+  'Materi Teknik': '🎬',
+  'Evaluasi & Rekor': '⏱️',
+  'Absensi Kolam': '📋',
+  'Iuran Bulanan': '💳',
+  'Jadwal & Lomba': '🏆',
+  'Pengaturan': '⚙️'
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const saveLocal = () => localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function getSetting(kunci, fallback = ''){
+  const found = (db.Pengaturan || []).find(x => x.kunci === kunci);
+  return found && found.nilai !== '' && found.nilai !== undefined ? String(found.nilai) : fallback;
+}
+
+function setSettingLocal(kunci, nilai){
+  const found = (db.Pengaturan || []).find(x => x.kunci === kunci);
+  if(found) found.nilai = nilai;
+  else db.Pengaturan.push({ kunci, nilai });
+}
+
+function formatWaNumber(raw){
+  let num = String(raw || '').replace(/[^0-9]/g, '');
+  if(num.startsWith('0')) num = '62' + num.slice(1);
+  return num;
+}
+
+function fmtBytes(bytes){
+  if(!bytes) return '0 B';
+  if(bytes < 1024) return bytes + ' B';
+  if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function terbilang(nilai){
+  const angka = Math.floor(Math.abs(Number(nilai) || 0));
+  if(angka === 0) return 'Nol Rupiah';
+  const huruf = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+
+  function conv(n){
+    if(n < 12) return huruf[n];
+    if(n < 20) return conv(n - 10) + ' Belas';
+    if(n < 100) return conv(Math.floor(n / 10)) + ' Puluh ' + conv(n % 10);
+    if(n < 200) return 'Seratus ' + conv(n - 100);
+    if(n < 1000) return conv(Math.floor(n / 100)) + ' Ratus ' + conv(n % 100);
+    if(n < 2000) return 'Seribu ' + conv(n - 1000);
+    if(n < 1000000) return conv(Math.floor(n / 1000)) + ' Ribu ' + conv(n % 1000);
+    if(n < 1000000000) return conv(Math.floor(n / 1000000)) + ' Juta ' + conv(n % 1000000);
+    return conv(Math.floor(n / 1000000000)) + ' Miliar ' + conv(n % 1000000000);
+  }
+
+  return conv(angka).replace(/\s+/g, ' ').trim() + ' Rupiah';
+}
+
+// ==========================================
+// TERAPKAN TEMA WARNA, LOGO & BACKGROUND
+// ==========================================
+function applyAppearance(){
+  const primary = getSetting('tema_warna', '#0284c7');
+  const secondary = getSetting('tema_sekunder', '#0d9488');
+  const bgMode = getSetting('bg_mode', 'wave');
+  const bgImage = getSetting('bg_image', '');
+
+  document.documentElement.style.setProperty('--primary', primary);
+  document.documentElement.style.setProperty('--secondary', secondary);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', primary);
+
+  document.body.classList.remove('bg-clean', 'bg-cream', 'bg-gradient', 'bg-wave');
+  document.body.style.backgroundImage = '';
+
+  if(bgMode === 'custom' && bgImage){
+    document.body.style.backgroundImage = `linear-gradient(rgba(244,249,252,0.84), rgba(244,249,252,0.88)), url("${bgImage}")`;
+  } else {
+    document.body.classList.add('bg-' + (bgMode || 'wave'));
+  }
+}
+
+function renderLogoHtml(){
+  const logoUrl = getSetting('logo_klub', '');
+  if(logoUrl){
+    return `<img src="${esc(logoUrl)}" alt="Logo Klub" onerror="this.style.display='none';this.parentElement.textContent='🏊‍♂️'">`;
+  }
+  return '🏊‍♂️';
+}
+
+function compressImageFile(file, maxW, maxH, mimeType = 'image/png', quality = 0.85){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if(w > maxW || h > maxH){
+          const ratio = Math.min(maxW / w, maxH / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        let result = canvas.toDataURL(mimeType, quality);
+        if(result.length > 48000 && mimeType === 'image/jpeg'){
+          result = canvas.toDataURL('image/jpeg', 0.5);
+        }
+        resolve(result);
+      };
+      img.onerror = reject;
+      img.src = ev.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Baca file (JPG/PNG/PDF s/d 10MB) menjadi Base64 murni
+function readFileAsBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || '');
+      const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+      resolve({ base64, dataUrl });
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// Unggah berkas pendaftaran ke Google Drive via Apps Script
+async function uploadRegistrationDocument(file, prefixName){
+  if(!file) return { name: '', url: '' };
+  const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+  if(!allowed.includes(file.type)){
+    throw new Error(`Format file "${file.name}" tidak didukung. Gunakan JPG, PNG, atau PDF.`);
+  }
+  if(file.size > MAX_UPLOAD_BYTES){
+    throw new Error(`Ukuran file "${file.name}" (${fmtBytes(file.size)}) melebihi batas maksimal 10 MB.`);
+  }
+
+  const { base64, dataUrl } = await readFileAsBase64(file);
+  const ext = file.name.split('.').pop() || 'bin';
+  const cleanFileName = `${prefixName}_${Date.now()}.${ext}`;
+
+  if(!apiUrl){
+    // Fallback mode lokal jika belum terhubung ke Google Apps Script
+    return {
+      name: file.name,
+      url: file.size <= 350000 ? dataUrl : 'Tersimpan Lokal (Hubungkan Google Sheets untuk Drive Cloud)'
+    };
+  }
+
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'upload_file',
+      fileName: cleanFileName,
+      mimeType: file.type,
+      base64
+    })
+  });
+  const json = await res.json();
+  if(json.status === 'success' && json.url){
+    isOnlineConnected = true;
+    return { name: file.name, url: json.url };
+  }
+  throw new Error(json.message || `Gagal mengunggah ${file.name} ke Google Drive.`);
+}
+
+function fmtDate(d){
+  if(!d || d === '-') return '—';
+  const str = String(d);
+  try {
+    const clean = str.includes('T') ? str : str + 'T00:00:00';
+    const dt = new Date(clean);
+    if(isNaN(dt.getTime())) return str;
+    return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  } catch(e) {
+    return str;
+  }
+}
+
+function fmtRupiah(n){
+  return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+}
+
+function starStr(n){
+  const val = Math.min(5, Math.max(0, Number(n) || 0));
+  return '★'.repeat(val) + '☆'.repeat(5 - val);
+}
+
+function getYouTubeEmbed(url){
+  if(!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+  const match = String(url).match(regExp);
+  return (match && match[2].length === 11) ? `https://www.youtube.com/embed/${match[2]}?autoplay=1` : null;
+}
+
+// ==========================================
+// SINKRONISASI GOOGLE SHEETS
+// ==========================================
+async function syncFromCloud(silent = false){
+  if(!apiUrl) return false;
+  try {
+    if(!silent) toast('🔄 Menyinkronkan data dengan Google Sheets...');
+    const res = await fetch(apiUrl);
+    const json = await res.json();
+    if(json.status === 'success' && json.data){
+      db = json.data;
+      if(!db.Pendaftaran_Online) db.Pendaftaran_Online = [];
+      if(!getSetting('nama_klub')) setSettingLocal('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+      saveLocal();
+      applyAppearance();
+      isOnlineConnected = true;
+      if(!silent) toast('✅ Data tersinkronisasi dengan Google Sheets!');
+      return true;
+    }
+  } catch(err) {
+    isOnlineConnected = false;
+    if(!silent) toast('⚠️ Gagal terhubung ke Google Sheets, memakai data lokal.');
+  }
+  return false;
+}
+
+async function pushToCloud(payload){
+  if(!apiUrl) return;
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if(json.status === 'success'){
+      isOnlineConnected = true;
+      toast('☁️ Tersimpan ke Google Sheets');
+    } else {
+      toast('⚠️ Info Server: ' + (json.message || 'Gagal sinkron'));
+    }
+  } catch(err) {
+    isOnlineConnected = false;
+    toast('⚠️ Tersimpan lokal (Koneksi Google Sheets terputus)');
+  }
+}
+
+async function saveSettingBoth(kunci, nilai){
+  setSettingLocal(kunci, nilai);
+  saveLocal();
+  await pushToCloud({ sheet: 'Pengaturan', action: 'upsert_setting', kunci, nilai });
+}
+
+// Helper Modal
+function dialog(title, bodyHtml, onSubmit, width = '560px', onCloseCallback = null){
+  const o = document.createElement('div');
+  o.style = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);display:grid;place-items:center;padding:16px;z-index:999;backdrop-filter:blur(4px)';
+  o.innerHTML = `
+    <section class="card" style="width:min(${width},100%);max-height:92vh;overflow:auto;margin:0;box-shadow:0 25px 60px rgba(0,0,0,0.25)">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;border-bottom:1px solid #f1f5f9;padding-bottom:10px">
+        <h2 style="margin:0;font-size:20px">${title}</h2>
+        <button class="btn small" data-close style="border-radius:50%;width:32px;height:32px;padding:0">✕</button>
+      </div>
+      ${bodyHtml}
+    </section>
+  `;
+  document.body.append(o);
+  const closeModal = () => {
+    o.remove();
+    if(onCloseCallback) onCloseCallback();
+  };
+  o.querySelector('[data-close]').onclick = closeModal;
+  o.onclick = e => { if(e.target === o) closeModal(); };
+  const form = o.querySelector('form');
+  if(form && onSubmit){
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      onSubmit(new FormData(form), o);
+    });
+  }
+  return o;
+}
+
+// ==========================================
+// MODAL BUKTI FORMULIR PENDAFTARAN & PDF GENERATOR
+// ==========================================
+function openRegistrationPdfModal(regItem, isPublicSubmit = false){
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const tagline = getSetting('tagline', 'Mencetak Perenang Tangguh, Berteknik Tinggi, dan Sportif');
+  const alamatKolam = getSetting('alamat_kolam', 'Kolam Renang Cipta Tirta Aquatic Center, Indonesia');
+  const kepalaPelatih = getSetting('kepala_pelatih', 'Coach Hendra Wijaya, S.Or');
+  const waAdmin = getSetting('wa_admin', '6281200000001');
+  const primaryColor = getSetting('tema_warna', '#0284c7');
+
+  const isAccepted = regItem.status_pendaftaran === 'Diterima';
+  const hasAkta = regItem.link_akta && String(regItem.link_akta).startsWith('http');
+  const hasFoto = regItem.link_foto && String(regItem.link_foto).startsWith('http');
+
+  const waTarget = isPublicSubmit ? formatWaNumber(waAdmin) : formatWaNumber(regItem.no_wa);
+  const waLabel = isPublicSubmit ? '💬 Kirim ke WA Admin' : `💬 Kirim ke WA (${esc(regItem.no_wa)})`;
+  const waMsg = isPublicSubmit
+    ? encodeURIComponent(
+        `Halo Admin *${clubName}*,\n` +
+        `Saya telah mengisi Formulir Pendaftaran Online:\n` +
+        `• No. Registrasi: *${regItem.no_reg}*\n` +
+        `• Nama Calon Atlet: *${regItem.nama_lengkap}*\n` +
+        `• Kelompok Umur: ${regItem.kelompok_umur}\n` +
+        `• Program Pilihan: ${regItem.program_pilihan} (${regItem.sesi_pilihan})\n` +
+        `• Berkas Akta & Pas Foto: ${hasAkta || hasFoto ? 'Sudah diunggah ke sistem' : 'Menyusul'}\n` +
+        `Terlampir dokumen PDF bukti pendaftaran resmi. Mohon informasi jadwal tes/latihan perdana. Terima kasih! 🙏`
+      )
+    : encodeURIComponent(
+        `Halo Bapak/Ibu *${regItem.nama_ortu}*,\n` +
+        `Berikut kami kirimkan salinan PDF *Formulir & Bukti Pendaftaran Anggota* dari *${clubName}*:\n` +
+        `• No. Registrasi: *${regItem.no_reg}*\n` +
+        `• Nama Atlet: *${regItem.nama_lengkap}*\n` +
+        `• Program: ${regItem.program_pilihan}\n` +
+        `• Status: *${regItem.status_pendaftaran}*\n` +
+        `Terima kasih! 🏊‍♂️`
+      );
+
+  const bannerSuccess = isPublicSubmit ? `
+    <div class="notice" style="margin-top:0;background:var(--emerald-soft);border-color:#6ee7b7;color:#065f46">
+      🎉 <b>Pendaftaran & Berkas Berhasil Dikirim!</b> Silakan unduh file <b>PDF Bukti Pendaftaran</b> di bawah ini lalu kirimkan ke WhatsApp Admin untuk konfirmasi jadwal tes/latihan perdana.
+    </div>
+  ` : '';
+
+  const html = `
+    ${bannerSuccess}
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid var(--line)">
+      <div class="row">
+        <button type="button" class="btn primary" id="btnDownloadRegPdf">📥 Unduh Formulir PDF (.pdf)</button>
+        <button type="button" class="btn" id="btnPrintReg">🖨️ Cetak</button>
+      </div>
+      <div class="row">
+        ${waTarget ? `<a class="btn teal" href="https://wa.me/${waTarget}?text=${waMsg}" target="_blank">${waLabel}</a>` : ''}
+        ${isPublicSubmit ? `<button type="button" class="btn amber" id="btnDonePublicReg">Selesai & Kembali</button>` : ''}
+      </div>
+    </div>
+
+    ${(hasAkta || hasFoto) ? `
+      <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:11px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <span style="font-size:12.5px;font-weight:700;color:#0369a1">📎 Lampiran Berkas Digital (Google Drive):</span>
+        <div class="row">
+          ${hasAkta ? `<a href="${esc(regItem.link_akta)}" target="_blank" class="btn small primary">📄 Buka Akta Lahir / KK ↗</a>` : ''}
+          ${hasFoto ? `<a href="${esc(regItem.link_foto)}" target="_blank" class="btn small teal">🖼️ Buka Pas Foto ↗</a>` : ''}
+        </div>
+      </div>
+    ` : ''}
+
+    <div id="regPrintableArea" class="doc-sheet">
+      <div class="inv-header" style="border-bottom-color:${esc(primaryColor)}">
+        <div class="inv-club">
+          <div class="inv-logo" style="background:${esc(primaryColor)}">${renderLogoHtml()}</div>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:17px;color:#0f172a">${esc(clubName)}</div>
+            <div style="font-size:11px;color:#64748b;max-width:330px">${esc(tagline)}</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px">📍 ${esc(alamatKolam)} · WA: ${esc(waAdmin)}</div>
+          </div>
+        </div>
+        <div class="inv-title-box">
+          <h2 style="color:${esc(primaryColor)};font-size:18px">FORMULIR & BUKTI PENDAFTARAN</h2>
+          <div class="inv-meta">
+            <b>No. Registrasi:</b> ${esc(regItem.no_reg)}<br>
+            <b>Tanggal Daftar:</b> ${esc(fmtDate(regItem.tanggal_daftar))}<br>
+            <b>Musim Pembinaan:</b> ${esc(getSetting('musim_aktif', '2026/2027'))}
+          </div>
+          <div class="inv-stamp ${isAccepted ? 'paid' : 'pending'}">
+            ${isAccepted ? '✓ RESMI DITERIMA' : '⏳ MENUNGGU VERIFIKASI'}
+          </div>
+        </div>
+      </div>
+
+      <div class="reg-sec-bar" style="border-left-color:${esc(primaryColor)}">I. Biodata Lengkap Calon Atlet / Siswa</div>
+      <table class="reg-kv-table">
+        <tr><td class="reg-kv-label">Nama Lengkap Calon Atlet</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.nama_lengkap)}</td></tr>
+        <tr><td class="reg-kv-label">Nama Panggilan</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.nama_panggilan)}</td></tr>
+        <tr><td class="reg-kv-label">Jenis Kelamin</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.jenis_kelamin)}</td></tr>
+        <tr><td class="reg-kv-label">Tempat, Tanggal Lahir</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.tempat_lahir)}, ${esc(fmtDate(regItem.tanggal_lahir))}</td></tr>
+        <tr><td class="reg-kv-label">Kelompok Umur (KU)</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.kelompok_umur)}</td></tr>
+        <tr><td class="reg-kv-label">Asal Sekolah & Kelas</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.asal_sekolah)}</td></tr>
+        <tr><td class="reg-kv-label">Alamat Lengkap Domisili</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.alamat)}</td></tr>
+      </table>
+
+      <div class="reg-sec-bar" style="border-left-color:${esc(primaryColor)}">II. Data Orang Tua / Wali & Kontak Darurat</div>
+      <table class="reg-kv-table">
+        <tr><td class="reg-kv-label">Nama Ayah / Ibu / Wali</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.nama_ortu)}</td></tr>
+        <tr><td class="reg-kv-label">Nomor WhatsApp Aktif</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.no_wa)}</td></tr>
+        <tr><td class="reg-kv-label">Kontak Darurat (Emergency)</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.kontak_darurat)}</td></tr>
+      </table>
+
+      <div class="reg-sec-bar" style="border-left-color:${esc(primaryColor)}">III. Program Latihan & Kelengkapan Berkas</div>
+      <table class="reg-kv-table">
+        <tr><td class="reg-kv-label">Kemampuan Renang Awal</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.kemampuan_renang)}</td></tr>
+        <tr><td class="reg-kv-label">Riwayat Kesehatan / Alergi</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.riwayat_kesehatan)}</td></tr>
+        <tr><td class="reg-kv-label">Program & Sesi Pilihan</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.program_pilihan)} · ${esc(regItem.sesi_pilihan)}</td></tr>
+        <tr><td class="reg-kv-label">Ukuran Kaos Klub</td><td class="reg-kv-sep">:</td><td class="reg-kv-val">${esc(regItem.ukuran_kaos)}</td></tr>
+        <tr>
+          <td class="reg-kv-label">Berkas Akta Lahir / KK</td><td class="reg-kv-sep">:</td>
+          <td class="reg-kv-val">${regItem.nama_file_akta ? `✅ Terlampir (${esc(regItem.nama_file_akta)})` : '— Belum dilampirkan'}</td>
+        </tr>
+        <tr>
+          <td class="reg-kv-label">Berkas Pas Foto Calon Atlet</td><td class="reg-kv-sep">:</td>
+          <td class="reg-kv-val">${regItem.nama_file_foto ? `✅ Terlampir (${esc(regItem.nama_file_foto)})` : '— Belum dilampirkan'}</td>
+        </tr>
+      </table>
+
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;margin-top:12px;font-size:11px;color:#475569;line-height:1.5">
+        <b>Pernyataan Persetujuan:</b><br>
+        Dengan ini saya menyatakan bahwa seluruh data dan berkas yang dilampirkan adalah benar serta bersedia mematuhi seluruh peraturan keselamatan kolam renang, tata tertib latihan, dan ketentuan administrasi yang berlaku di <b>${esc(clubName)}</b>.
+      </div>
+
+      <div class="inv-footer">
+        <div class="inv-sign">
+          <div>Orang Tua / Wali Calon Atlet</div>
+          <div class="inv-sign-line">${esc(regItem.nama_ortu)}</div>
+          <div style="font-size:10.5px;color:#64748b">Pendaftar / Wali Sah</div>
+        </div>
+        <div class="inv-sign">
+          <div>Mengetahui, Pengelola Klub</div>
+          <div class="inv-sign-line">${esc(kepalaPelatih)}</div>
+          <div style="font-size:10.5px;color:#64748b">${esc(clubName)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const onCloseFn = isPublicSubmit ? () => {
+    publicView = 'login';
+    renderPublic();
+  } : null;
+
+  const modalEl = dialog(`📝 Bukti Pendaftaran — ${esc(regItem.no_reg)}`, html, null, '780px', onCloseFn);
+
+  if(document.querySelector('#btnDonePublicReg')){
+    document.querySelector('#btnDonePublicReg').onclick = () => {
+      modalEl.remove();
+      publicView = 'login';
+      renderPublic();
+    };
+  }
+
+  document.querySelector('#btnPrintReg').onclick = () => window.print();
+
+  document.querySelector('#btnDownloadRegPdf').onclick = async () => {
+    const btn = document.querySelector('#btnDownloadRegPdf');
+    const element = document.querySelector('#regPrintableArea');
+    const safeName = String(regItem.nama_lengkap || 'Calon_Atlet').replace(/[^a-zA-Z0-9]/g, '_');
+    const safeReg = String(regItem.no_reg || 'REG').replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `Formulir_Pendaftaran_${safeName}_${safeReg}.pdf`;
+
+    if(typeof html2pdf === 'undefined'){
+      toast('Membuka dialog simpan PDF browser...');
+      window.print();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Membuat File PDF...';
+
+    try {
+      const opt = {
+        margin: [8, 10, 8, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      await html2pdf().set(opt).from(element).save();
+      toast(`✅ File ${fileName} berhasil diunduh! Siap diteruskan ke WA.`);
+    } catch(err) {
+      toast('Menggunakan mode cetak PDF browser...');
+      window.print();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📥 Unduh Formulir PDF (.pdf)';
+    }
+  };
+}
+
+// ==========================================
+// MODAL INVOICE LENGKAP & GENERATOR PDF
+// ==========================================
+function openInvoiceModal(invItem){
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const tagline = getSetting('tagline', 'Mencetak Perenang Tangguh, Berteknik Tinggi, dan Sportif');
+  const alamatKolam = getSetting('alamat_kolam', 'Kolam Renang Cipta Tirta Aquatic Center, Indonesia');
+  const kepalaPelatih = getSetting('kepala_pelatih', 'Coach Hendra Wijaya, S.Or');
+  const waAdmin = getSetting('wa_admin', '6281200000001');
+  const infoRekening = getSetting('info_rekening', 'Bank BCA 1234567890 a.n. Cipta Tirta Swimming School');
+  const primaryColor = getSetting('tema_warna', '#0284c7');
+
+  const userObj = (db.Pengguna || []).find(u => String(u.id) === String(invItem.id_atlet) || u.nama === invItem.nama_atlet) || {};
+  const regObj = (db.Pendaftaran_Online || []).find(r => r.nama_lengkap === invItem.nama_atlet) || {};
+
+  const ku = userObj.kelompok_umur || regObj.kelompok_umur || 'Anggota Klub';
+  const hpAtlet = userObj.no_hp || regObj.no_wa || '';
+  const namaOrtu = regObj.nama_ortu || 'Orang Tua / Wali Atlet';
+  const alamatAtlet = regObj.alamat || '-';
+  const programAtlet = regObj.program_pilihan || 'Program Pembinaan Renang';
+
+  const cleanCode = String(invItem.id || '001').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(-5);
+  const noInvoice = `INV/CTSS/${new Date().getFullYear()}/${cleanCode}`;
+  const tglTerbit = fmtDate(new Date().toISOString().split('T')[0]);
+  const lunas = invItem.status_bayar === 'Lunas';
+  const nominalVal = Number(invItem.nominal) || 0;
+
+  const waTarget = formatWaNumber(hpAtlet);
+  const waMsg = encodeURIComponent(
+    `*INVOICE PEMBAYARAN IURAN*\n` +
+    `*${clubName}*\n\n` +
+    `• No. Invoice: *${noInvoice}*\n` +
+    `• Nama Atlet: *${invItem.nama_atlet}* (${ku})\n` +
+    `• Periode Bulan: *${invItem.bulan}*\n` +
+    `• Nominal Tagihan: *${fmtRupiah(nominalVal)}*\n` +
+    `• Status: *${lunas ? '✅ LUNAS' : '⏳ BELUM LUNAS'}*\n` +
+    (lunas ? `• Tgl Bayar: ${fmtDate(invItem.tanggal_bayar)} (${invItem.metode})\n` : `• Rekening Transfer: ${infoRekening}\n`) +
+    `\nTerlampir dokumen PDF invoice resmi. Terima kasih! 🙏`
+  );
+
+  const invoiceHtml = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;background:#f8fafc;padding:12px;border-radius:12px;border:1px solid var(--line)">
+      <div class="row">
+        <button type="button" class="btn primary" id="btnDownloadInvoicePdf">📥 Unduh File PDF (.pdf)</button>
+        <button type="button" class="btn" id="btnPrintInvoice">🖨️ Cetak</button>
+      </div>
+      ${waTarget ? `
+        <a class="btn teal" href="https://wa.me/${waTarget}?text=${waMsg}" target="_blank">
+          💬 Kirim Info ke WA (${esc(hpAtlet)})
+        </a>
+      ` : `<span style="font-size:12px;color:var(--muted)">No. WA atlet belum diisi</span>`}
+    </div>
+
+    <div id="invoicePrintableArea" class="doc-sheet">
+      <div class="inv-header" style="border-bottom-color:${esc(primaryColor)}">
+        <div class="inv-club">
+          <div class="inv-logo" style="background:${esc(primaryColor)}">${renderLogoHtml()}</div>
+          <div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:17px;color:#0f172a">${esc(clubName)}</div>
+            <div style="font-size:11px;color:#64748b;max-width:330px">${esc(tagline)}</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px">📍 ${esc(alamatKolam)} · WA: ${esc(waAdmin)}</div>
+          </div>
+        </div>
+        <div class="inv-title-box">
+          <h2 style="color:${esc(primaryColor)}">${lunas ? 'KWITANSI / INVOICE' : 'INVOICE TAGIHAN'}</h2>
+          <div class="inv-meta">
+            <b>No. Invoice:</b> ${esc(noInvoice)}<br>
+            <b>Tanggal Terbit:</b> ${esc(tglTerbit)}<br>
+            <b>Musim Latihan:</b> ${esc(getSetting('musim_aktif', '2026/2027'))}
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-parties">
+        <div>
+          <div style="font-size:10.5px;font-weight:800;color:${esc(primaryColor)};text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Ditagihkan Kepada:</div>
+          <div style="font-weight:800;font-size:14.5px;color:#0f172a">${esc(invItem.nama_atlet)}</div>
+          <div style="color:#475569">Kelompok Umur: <b>${esc(ku)}</b></div>
+          <div style="color:#475569">Wali / Orang Tua: ${esc(namaOrtu)}</div>
+          ${hpAtlet ? `<div style="color:#475569">No. WhatsApp: ${esc(hpAtlet)}</div>` : ''}
+          ${alamatAtlet !== '-' ? `<div style="color:#64748b;font-size:11.5px">Alamat: ${esc(alamatAtlet)}</div>` : ''}
+        </div>
+        <div>
+          <div style="font-size:10.5px;font-weight:800;color:${esc(primaryColor)};text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Rincian Pembayaran:</div>
+          <div style="color:#475569">Periode: <b>${esc(invItem.bulan)}</b></div>
+          <div style="color:#475569">Metode: <b>${esc(lunas ? invItem.metode : 'Transfer / Tunai')}</b></div>
+          ${lunas ? `<div style="color:#15803d">Tgl Lunas: <b>${esc(fmtDate(invItem.tanggal_bayar))}</b></div>` : ''}
+          <div class="inv-stamp ${lunas ? 'paid' : 'unpaid'}">
+            ${lunas ? '✓ LUNAS / PAID' : 'BELUM LUNAS'}
+          </div>
+        </div>
+      </div>
+
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th style="background:${esc(primaryColor)};width:42px">No</th>
+            <th style="background:${esc(primaryColor)}">Deskripsi Layanan & Pembinaan</th>
+            <th style="background:${esc(primaryColor)}">Periode</th>
+            <th style="background:${esc(primaryColor)};text-align:right">Jumlah</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>
+              <b>Iuran Bulanan Anggota Klub Renang</b>
+              <div style="font-size:11.5px;color:#64748b">${esc(programAtlet)} · ${esc(ku)}</div>
+            </td>
+            <td>${esc(invItem.bulan)}</td>
+            <td style="text-align:right;font-weight:700">${esc(fmtRupiah(nominalVal))}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="inv-summary">
+        <div class="inv-terbilang" style="border-left-color:${esc(primaryColor)}">
+          <div style="font-weight:800;font-size:10.5px;text-transform:uppercase;margin-bottom:2px">Terbilang:</div>
+          <i style="font-weight:700"># ${esc(terbilang(nominalVal))} #</i>
+          <div style="margin-top:8px;padding-top:6px;border-top:1px dashed #bae6fd;font-size:11.5px;color:#334155">
+            <b>Informasi Rekening Pembayaran:</b><br>
+            ${esc(infoRekening)}
+          </div>
+        </div>
+
+        <div class="inv-totals">
+          <div class="inv-totals-row"><span>Subtotal</span><span>${esc(fmtRupiah(nominalVal))}</span></div>
+          <div class="inv-totals-row"><span>Biaya Admin</span><span>Rp 0</span></div>
+          <div class="inv-totals-grand" style="background:${esc(primaryColor)}">
+            <span>TOTAL</span>
+            <span>${esc(fmtRupiah(nominalVal))}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inv-footer">
+        <div style="max-width:340px;color:#64748b;font-size:11px;line-height:1.5">
+          <b>Catatan:</b><br>
+          • Dokumen ini merupakan bukti tagihan / pembayaran resmi <b>${esc(clubName)}</b>.<br>
+          • Harap simpan file PDF ini sebagai bukti administrasi yang sah.
+        </div>
+        <div class="inv-sign">
+          <div>Administrasi & Bendahara</div>
+          <div class="inv-sign-line">${esc(kepalaPelatih)}</div>
+          <div style="font-size:10.5px;color:#64748b">${esc(clubName)}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  dialog(`🧾 Invoice Resmi — ${esc(invItem.nama_atlet)}`, invoiceHtml, null, '780px');
+
+  document.querySelector('#btnPrintInvoice').onclick = () => window.print();
+
+  document.querySelector('#btnDownloadInvoicePdf').onclick = async () => {
+    const btn = document.querySelector('#btnDownloadInvoicePdf');
+    const element = document.querySelector('#invoicePrintableArea');
+    const safeName = String(invItem.nama_atlet || 'Atlet').replace(/[^a-zA-Z0-9]/g, '_');
+    const safeBulan = String(invItem.bulan || 'Bulanan').replace(/[^a-zA-Z0-9]/g, '_');
+    const fileName = `Invoice_${safeName}_${safeBulan}.pdf`;
+
+    if(typeof html2pdf === 'undefined'){
+      toast('Membuka dialog simpan PDF browser...');
+      window.print();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Membuat File PDF...';
+
+    try {
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: fileName,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      await html2pdf().set(opt).from(element).save();
+      toast(`✅ File ${fileName} berhasil diunduh! Siap dikirim ke WA.`);
+    } catch(err) {
+      toast('Menggunakan mode cetak PDF browser...');
+      window.print();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📥 Unduh File PDF (.pdf)';
+    }
+  };
+}
+
+function openApiConfigModal(onConnected = null){
+  dialog('🔗 Koneksi Database Google Sheets', `
+    <form>
+      <div class="notice" style="margin-top:0;font-size:13px">
+        Tempelkan <b>URL Aplikasi Web (Web App)</b> dari Google Apps Script Anda untuk menyinkronkan data & Google Drive secara <i>online</i>.
+      </div>
+      <div class="field">
+        <label>URL Google Apps Script (Berakhiran /exec)</label>
+        <input name="url" type="url" value="${esc(apiUrl)}" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:12px">
+        <button type="button" class="btn danger small" id="btnDisconnectApi">Putuskan Koneksi</button>
+        <button type="submit" class="btn primary">💾 Simpan & Sinkronkan</button>
+      </div>
+    </form>
+  `, async (fd, modal) => {
+    apiUrl = fd.get('url').trim();
+    localStorage.setItem(URL_KEY, apiUrl);
+    modal.remove();
+    if(apiUrl){
+      const ok = await syncFromCloud(false);
+      if(ok && onConnected) onConnected();
+      else if(currentUser) renderShell();
+      else renderPublic();
+    } else {
+      isOnlineConnected = false;
+      toast('Mode Lokal diaktifkan.');
+      if(currentUser) renderShell(); else renderPublic();
+    }
+  });
+
+  const btnDisc = document.querySelector('#btnDisconnectApi');
+  if(btnDisc){
+    btnDisc.onclick = () => {
+      apiUrl = '';
+      isOnlineConnected = false;
+      localStorage.removeItem(URL_KEY);
+      document.querySelectorAll('[data-close]').forEach(b => b.click());
+      toast('Koneksi Google Sheets diputus.');
+      if(currentUser) renderShell(); else renderPublic();
+    };
+  }
+}
+
+// ==========================================
+// HALAMAN PUBLIK: LOGIN & FORM PENDAFTARAN ONLINE
+// ==========================================
+function renderPublic(){
+  applyAppearance();
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const tagline = getSetting('tagline', 'Mencetak Perenang Tangguh, Berteknik Tinggi, dan Sportif');
+  const heroJudul = getSetting('hero_judul', 'Melaju Cepat, Berteknik & Berprestasi!');
+  const statusBuka = getSetting('status_pendaftaran_buka', 'Buka') === 'Buka';
+  const bgImage = getSetting('bg_image', '');
+  const bgMode = getSetting('bg_mode', 'wave');
+
+  if(publicView === 'register'){
+    renderRegistrationForm();
+    return;
+  }
+
+  const loginBgStyle = (bgMode === 'custom' && bgImage)
+    ? `style="background:linear-gradient(135deg,rgba(15,23,42,0.55),rgba(15,23,42,0.45)),url('${esc(bgImage)}') center/cover fixed"`
+    : '';
+
+  root.innerHTML = `
+    <div class="login" ${loginBgStyle}>
+      <section class="loginhero" ${bgMode === 'custom' && bgImage ? 'style="color:white"' : ''}>
+        <div class="brand" ${bgMode === 'custom' && bgImage ? 'style="color:white"' : ''}>
+          <span class="brandmark">${renderLogoHtml()}</span>
+          <div>
+            ${esc(clubName)}
+            <small ${bgMode === 'custom' && bgImage ? 'style="color:#bae6fd"' : ''}>Swimming Management & Athlete Portal</small>
+          </div>
+        </div>
+        <h1 ${bgMode === 'custom' && bgImage ? 'style="color:white"' : ''}>${esc(heroJudul)}</h1>
+        <p ${bgMode === 'custom' && bgImage ? 'style="color:#e2e8f0"' : ''}>${esc(tagline)}. Portal digital terpadu untuk pendaftaran anggota baru, pemantauan program latihan, catatan rekor waktu, dan administrasi klub.</p>
+      </section>
+
+      <section class="loginbox">
+        <form class="loginform" id="loginForm">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px">
+            <span class="sync-pill ${isOnlineConnected ? 'online' : 'offline'}">
+              ${isOnlineConnected ? '🟢 Sheets Online' : '🟡 Mode Lokal'}
+            </span>
+            <button type="button" class="btn small" id="btnLoginApi">⚙️ Atur DB</button>
+          </div>
+          <h2>Masuk ke Portal 🌊</h2>
+          <p>Gunakan akun Admin, Pelatih, atau Atlet terdaftar.</p>
+          <div class="field">
+            <label>Username</label>
+            <input name="username" required placeholder="Masukkan username">
+          </div>
+          <div class="field">
+            <label>Kata Sandi (Password)</label>
+            <input name="password" type="password" required placeholder="Masukkan kata sandi">
+          </div>
+          <div class="err" id="loginErr"></div>
+          <button class="btn primary">Masuk ke Sistem 🚀</button>
+
+          <div class="reg-cta">
+            <p>${statusBuka ? 'Ingin bergabung menjadi siswa / atlet baru?' : 'Pendaftaran online sedang ditutup sementara.'}</p>
+            ${statusBuka ? `
+              <button type="button" class="btn teal" id="btnGoRegister" style="width:100%">
+                📝 Isi Form Pendaftaran Online
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="demo" style="text-align:center">
+            <b>💬 Butuh Bantuan Akses Akun?</b><br>
+            Lupa kata sandi atau belum menerima akun login atlet?<br>
+            <a href="https://wa.me/${formatWaNumber(getSetting('wa_admin', '6281200000001'))}?text=${encodeURIComponent('Halo Admin ' + clubName + ', saya membutuhkan bantuan terkait akun login portal.')}" target="_blank" style="display:inline-block;margin-top:6px;color:var(--primary);font-weight:800;text-decoration:none">
+              📲 Hubungi WhatsApp Admin Klub ↗
+            </a>
+          </div>
+        </form>
+      </section>
+    </div>
+  `;
+
+  document.querySelector('#btnLoginApi').onclick = () => openApiConfigModal(() => renderPublic());
+  if(document.querySelector('#btnGoRegister')){
+    document.querySelector('#btnGoRegister').onclick = () => {
+      publicView = 'register';
+      renderPublic();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  document.querySelector('#loginForm').onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const uname = fd.get('username').trim();
+    const pass = String(fd.get('password'));
+    const user = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
+    if(!user){
+      document.querySelector('#loginErr').textContent = 'Username atau kata sandi tidak sesuai.';
+      return;
+    }
+    currentUser = user;
+    activeMenu = 'Beranda';
+    renderShell();
+  };
+}
+
+// ==========================================
+// FORM PENDAFTARAN ONLINE + UNGGAH BERKAS 10MB
+// ==========================================
+function renderRegistrationForm(){
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const wajibBerkas = getSetting('wajib_berkas_pendaftaran', 'Wajib') === 'Wajib';
+  const catatanReg = getSetting('catatan_pendaftaran', 'Unggah Akta Lahir / KK dan Pas Foto terbaru berformat JPG, PNG, atau PDF (Maksimal 10 MB per file).');
+
+  root.innerHTML = `
+    <div class="reg-page">
+      <div class="reg-container">
+        <div class="row" style="justify-content:space-between;margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:16px">
+          <div class="brand">
+            <span class="brandmark">${renderLogoHtml()}</span>
+            <div>
+              ${esc(clubName)}
+              <small>Formulir Pendaftaran Anggota & Atlet Baru</small>
+            </div>
+          </div>
+          <button type="button" class="btn small" id="btnBackLogin">← Kembali ke Login</button>
+        </div>
+
+        <div class="notice" style="margin-top:0">
+          🏊‍♂️ Silakan lengkapi data dan unggah berkas persyaratan calon perenang di bawah ini. Setelah dikirim, bukti pendaftaran otomatis tersedia dalam format <b>PDF</b>.
+        </div>
+
+        <form id="publicRegForm">
+          <div class="form-section-title">1. Biodata Lengkap Calon Atlet</div>
+          <div class="grid2">
+            <div class="field"><label>Nama Lengkap Calon Atlet *</label><input name="nama_lengkap" required placeholder="Sesuai Akta Lahir / KK"></div>
+            <div class="field"><label>Nama Panggilan *</label><input name="nama_panggilan" required placeholder="Contoh: Bima"></div>
+          </div>
+
+          <div class="grid3">
+            <div class="field"><label>Jenis Kelamin *</label><select name="jenis_kelamin" required><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+            <div class="field"><label>Tempat Lahir *</label><input name="tempat_lahir" required placeholder="Kota kelahiran"></div>
+            <div class="field"><label>Tanggal Lahir *</label><input name="tanggal_lahir" type="date" required></div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label>Kelompok Umur (KU) *</label>
+              <select name="kelompok_umur" required>
+                <option value="Pemula / Usia Dini (4-7 Tahun)">Pemula / Usia Dini (4-7 Tahun)</option>
+                <option value="KU-5 (8-9 Tahun)">KU-5 (8-9 Tahun)</option>
+                <option value="KU-4 (10-11 Tahun)">KU-4 (10-11 Tahun)</option>
+                <option value="KU-3 (12-13 Tahun)">KU-3 (12-13 Tahun)</option>
+                <option value="KU-2 (14-15 Tahun)">KU-2 (14-15 Tahun)</option>
+                <option value="KU-1 (16-18 Tahun)">KU-1 (16-18 Tahun)</option>
+                <option value="Dewasa / Umum">Dewasa / Umum</option>
+              </select>
+            </div>
+            <div class="field"><label>Asal Sekolah & Kelas *</label><input name="asal_sekolah" required placeholder="Contoh: SD Negeri 01 - Kelas 4"></div>
+          </div>
+
+          <div class="field"><label>Alamat Lengkap Domisili *</label><textarea name="alamat" required placeholder="Jalan, Nomor Rumah, Kelurahan/Desa, Kecamatan, Kota..." style="min-height:65px"></textarea></div>
+
+          <div class="form-section-title">2. Data Orang Tua / Wali & Kontak Darurat</div>
+          <div class="grid3">
+            <div class="field"><label>Nama Ayah / Ibu / Wali *</label><input name="nama_ortu" required placeholder="Nama lengkap wali"></div>
+            <div class="field"><label>Nomor WhatsApp Aktif *</label><input name="no_wa" type="tel" required placeholder="0812xxxxxxxx"></div>
+            <div class="field"><label>Kontak Darurat (Nama & No. HP) *</label><input name="kontak_darurat" required placeholder="Contoh: Ibu Siti (0813xxxx)"></div>
+          </div>
+
+          <div class="form-section-title">3. Kemampuan Renang & Riwayat Kesehatan</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Kemampuan Renang Saat Ini *</label>
+              <select name="kemampuan_renang" required>
+                <option value="Pemula (Belum bisa berenang sama sekali)">Pemula (Belum bisa berenang sama sekali)</option>
+                <option value="Berani di air dangkal / belum bisa mengapung">Berani di air dangkal / belum bisa mengapung</option>
+                <option value="Bisa mengapung & meluncur">Bisa mengapung & meluncur</option>
+                <option value="Menguasai 1 - 2 gaya renang">Menguasai 1 - 2 gaya renang</option>
+                <option value="Menguasai 4 gaya / Atlet eks klub lain">Menguasai 4 gaya / Atlet eks klub lain</option>
+              </select>
+            </div>
+            <div class="field"><label>Riwayat Kesehatan / Alergi *</label><input name="riwayat_kesehatan" required value="Tidak ada" placeholder="Misal: Asma, alergi kaporit, atau Tidak ada"></div>
+          </div>
+
+          <div class="form-section-title">4. Pilihan Program, Jadwal & Perlengkapan</div>
+          <div class="grid3">
+            <div class="field">
+              <label>Program Latihan *</label>
+              <select name="program_pilihan" required>${(db.Program_Latihan || []).map(p => `<option value="${esc(p.nama_program)}">${esc(p.nama_program)}</option>`).join('')}</select>
+            </div>
+            <div class="field">
+              <label>Pilihan Sesi Latihan *</label>
+              <select name="sesi_pilihan" required>
+                <option value="Sore (Senin, Rabu, Jumat - 16.00)">Sore (Senin, Rabu, Jumat - 16.00)</option>
+                <option value="Sore (Selasa, Kamis, Sabtu - 16.00)">Sore (Selasa, Kamis, Sabtu - 16.00)</option>
+                <option value="Pagi (Sabtu & Minggu - 07.00)">Pagi (Sabtu & Minggu - 07.00)</option>
+                <option value="Intensif Prestasi (Pagi & Sore)">Intensif Prestasi (Pagi & Sore)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Ukuran Kaos Klub *</label>
+              <select name="ukuran_kaos" required>
+                <option value="Anak-S">Anak - S</option><option value="Anak-M">Anak - M</option><option value="Anak-L">Anak - L</option>
+                <option value="Dewasa-S">Dewasa - S</option><option value="Dewasa-M">Dewasa - M</option><option value="Dewasa-L">Dewasa - L</option><option value="Dewasa-XL">Dewasa - XL</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">5. Unggah Berkas Persyaratan (JPG, PNG, PDF — Maks. 10 MB)</div>
+          <p style="font-size:12.5px;color:var(--muted);margin:-4px 0 12px">${esc(catatanReg)}</p>
+
+          <div class="grid2">
+            <div class="upload-box">
+              <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px">
+                📄 Scan / Foto Akta Lahir atau Kartu Keluarga ${wajibBerkas ? '<span style="color:var(--rose)">*</span>' : '(Opsional)'}
+              </label>
+              <input type="file" id="inpFileAkta" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" ${wajibBerkas ? 'required' : ''}>
+              <div class="upload-meta">
+                <span>Format: JPG, PNG, PDF</span>
+                <span>Maksimal: <b>10 MB</b></span>
+              </div>
+              <div id="infoFileAkta"></div>
+            </div>
+
+            <div class="upload-box">
+              <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px">
+                🖼️ Pas Foto Calon Atlet (3x4 / 4x6) ${wajibBerkas ? '<span style="color:var(--rose)">*</span>' : '(Opsional)'}
+              </label>
+              <input type="file" id="inpFileFoto" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" ${wajibBerkas ? 'required' : ''}>
+              <div class="upload-meta">
+                <span>Format: JPG, PNG, PDF</span>
+                <span>Maksimal: <b>10 MB</b></span>
+              </div>
+              <div id="infoFileFoto"></div>
+            </div>
+          </div>
+
+          <div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid var(--line);margin:16px 0">
+            <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;font-weight:600">
+              <input type="checkbox" required style="width:18px;height:18px;margin-top:2px">
+              <span>Saya menyatakan data dan berkas yang diunggah adalah benar serta bersedia mematuhi seluruh tata tertib keselamatan kolam renang di <b>${esc(clubName)}</b>.</span>
+            </label>
+          </div>
+
+          <button type="submit" id="btnSubmitReg" class="btn primary" style="width:100%;padding:13px;font-size:15.5px">
+            🚀 Unggah Berkas & Kirim Pendaftaran
+          </button>
+        </form>
+      </div>
+    </div>
+  `;
+
+  document.querySelector('#btnBackLogin').onclick = () => {
+    publicView = 'login';
+    renderPublic();
+  };
+
+  function bindFileValidator(inputId, infoId){
+    const inp = document.querySelector(inputId);
+    const info = document.querySelector(infoId);
+    inp.onchange = () => {
+      const f = inp.files[0];
+      info.innerHTML = '';
+      if(!f) return;
+      const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if(!allowed.includes(f.type)){
+        alert('Format file tidak diizinkan! Hanya menerima JPG, PNG, atau PDF.');
+        inp.value = '';
+        return;
+      }
+      if(f.size > MAX_UPLOAD_BYTES){
+        alert(`Ukuran file (${fmtBytes(f.size)}) melebihi batas maksimal 10 MB! Silakan perkecil ukuran file.`);
+        inp.value = '';
+        return;
+      }
+      info.innerHTML = `<div class="file-chip">✅ ${esc(f.name)} (${fmtBytes(f.size)})</div>`;
+    };
+  }
+
+  bindFileValidator('#inpFileAkta', '#infoFileAkta');
+  bindFileValidator('#inpFileFoto', '#infoFileFoto');
+
+  document.querySelector('#publicRegForm').onsubmit = async e => {
+    e.preventDefault();
+    const btnSubmit = document.querySelector('#btnSubmitReg');
+    const fd = new FormData(e.currentTarget);
+    const fileAkta = document.querySelector('#inpFileAkta').files[0];
+    const fileFoto = document.querySelector('#inpFileFoto').files[0];
+
+    btnSubmit.disabled = true;
+    const origText = btnSubmit.textContent;
+
+    try {
+      const randNum = Math.floor(1000 + Math.random() * 9000);
+      const noReg = `REG-${new Date().getFullYear()}-${randNum}`;
+      const safeSlug = String(fd.get('nama_lengkap') || 'Atlet').replace(/[^a-zA-Z0-9]/g, '_');
+
+      let resAkta = { name: '', url: '' };
+      let resFoto = { name: '', url: '' };
+
+      if(fileAkta){
+        btnSubmit.textContent = '⏳ Mengunggah Akta Lahir / KK ke Google Drive...';
+        resAkta = await uploadRegistrationDocument(fileAkta, `${noReg}_AKTA_${safeSlug}`);
+      }
+      if(fileFoto){
+        btnSubmit.textContent = '⏳ Mengunggah Pas Foto ke Google Drive...';
+        resFoto = await uploadRegistrationDocument(fileFoto, `${noReg}_FOTO_${safeSlug}`);
+      }
+
+      btnSubmit.textContent = '⏳ Menyimpan Data Pendaftaran...';
+
+      const newReg = {
+        id: 'reg-' + Date.now(),
+        no_reg: noReg,
+        tanggal_daftar: new Date().toISOString().split('T')[0],
+        nama_lengkap: fd.get('nama_lengkap'),
+        nama_panggilan: fd.get('nama_panggilan'),
+        jenis_kelamin: fd.get('jenis_kelamin'),
+        tempat_lahir: fd.get('tempat_lahir'),
+        tanggal_lahir: fd.get('tanggal_lahir'),
+        kelompok_umur: fd.get('kelompok_umur'),
+        asal_sekolah: fd.get('asal_sekolah'),
+        alamat: fd.get('alamat'),
+        nama_ortu: fd.get('nama_ortu'),
+        no_wa: fd.get('no_wa'),
+        kontak_darurat: fd.get('kontak_darurat'),
+        kemampuan_renang: fd.get('kemampuan_renang'),
+        riwayat_kesehatan: fd.get('riwayat_kesehatan'),
+        program_pilihan: fd.get('program_pilihan'),
+        sesi_pilihan: fd.get('sesi_pilihan'),
+        ukuran_kaos: fd.get('ukuran_kaos'),
+        nama_file_akta: resAkta.name,
+        link_akta: resAkta.url,
+        nama_file_foto: resFoto.name,
+        link_foto: resFoto.url,
+        status_pendaftaran: 'Menunggu Verifikasi'
+      };
+
+      db.Pendaftaran_Online.unshift(newReg);
+      saveLocal();
+      await pushToCloud({ sheet: 'Pendaftaran_Online', action: 'add', row: newReg });
+
+      openRegistrationPdfModal(newReg, true);
+    } catch(err) {
+      alert('Terjadi kendala saat mengunggah berkas:\n' + err.message);
+    } finally {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = origText;
+    }
+  };
+}
+
+// ==========================================
+// SHELL NAVIGASI UTAMA (SETELAH LOGIN)
+// ==========================================
+function renderShell(){
+  applyAppearance();
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const musim = getSetting('musim_aktif', '2026/2027');
+  const pendingRegCount = (db.Pendaftaran_Online || []).filter(r => r.status_pendaftaran === 'Menunggu Verifikasi').length;
+
+  let menus = [];
+  if(currentUser.peran === 'Admin'){
+    menus = ['Beranda','Pendaftaran Baru','Profil Klub','Anggota & Pelatih','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Iuran Bulanan','Jadwal & Lomba','Pengaturan'];
+  } else if(currentUser.peran === 'Pelatih'){
+    menus = ['Beranda','Profil Klub','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Jadwal & Lomba'];
+  } else {
+    menus = ['Beranda','Profil Klub','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Iuran Bulanan','Jadwal & Lomba'];
+  }
+
+  const roleIcon = currentUser.peran === 'Admin' ? '👑' : (currentUser.peran === 'Pelatih' ? '⏱️' : '🏊');
+
+  root.innerHTML = `
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brandmark">${renderLogoHtml()}</span>
+          <div>
+            ${esc(clubName)}
+            <small>Aquatic Management System</small>
+          </div>
+        </div>
+        <div class="topright">
+          <span class="sync-pill ${isOnlineConnected ? 'online' : 'offline'}">
+            ${isOnlineConnected ? '🟢 Sheets Online' : '🟡 Mode Lokal'}
+          </span>
+          ${apiUrl ? `<button class="btn small" id="btnManualSync" title="Sinkronkan Google Sheets">🔄 Sync</button>` : ''}
+          <div class="who" style="text-align:right">
+            <b>${esc(currentUser.nama)}</b>
+            <small style="display:block;color:var(--muted);font-weight:700">${esc(currentUser.peran)} · Musim ${esc(musim)}</small>
+          </div>
+          <span class="avatar">${roleIcon}</span>
+          <button class="btn small danger" id="btnLogout">Keluar</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside>
+          <div class="club-tag">
+            🌊 ${esc(clubName)}
+            <small>Musim Latihan ${esc(musim)}</small>
+          </div>
+          <nav class="nav">
+            ${menus.map(m => {
+              let label = m;
+              if(currentUser.peran === 'Atlet'){
+                if(m === 'Evaluasi & Rekor') label = 'Rekor Waktu Saya';
+                if(m === 'Iuran Bulanan') label = 'Status Iuran Saya';
+              }
+              const badgeHtml = (m === 'Pendaftaran Baru' && pendingRegCount > 0)
+                ? `<span class="nav-badge">${pendingRegCount}</span>` : '';
+              return `
+                <button class="${m === activeMenu ? 'active' : ''}" data-nav="${esc(m)}">
+                  <span class="nav-left">
+                    <span class="emoji">${menuIcons[m] || '📌'}</span>
+                    <span>${esc(label)}</span>
+                  </span>
+                  ${badgeHtml}
+                </button>
+              `;
+            }).join('')}
+          </nav>
+        </aside>
+
+        <main id="mainContent"></main>
+      </div>
+    </div>
+  `;
+
+  document.querySelector('#btnLogout').onclick = () => {
+    currentUser = null;
+    publicView = 'login';
+    renderPublic();
+  };
+
+  if(document.querySelector('#btnManualSync')){
+    document.querySelector('#btnManualSync').onclick = async () => {
+      await syncFromCloud(false);
+      renderShell();
+    };
+  }
+
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    b.onclick = () => {
+      activeMenu = b.dataset.nav;
+      renderShell();
+    };
+  });
+
+  renderPage();
+}
+
+function pageHead(title, sub, actionHtml = ''){
+  return `
+    <div class="pagehead">
+      <div>
+        <h1>${title}</h1>
+        <p>${sub}</p>
+      </div>
+      <div>${actionHtml}</div>
+    </div>
+  `;
+}
+
+function renderTable(headers, rowsHtml){
+  if(!rowsHtml || !rowsHtml.length){
+    return `<div class="empty">🌊 Belum ada data tercatat di menu ini.</div>`;
+  }
+  return `
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+        </thead>
+        <tbody>${rowsHtml.join('')}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ==========================================
+// RENDER HALAMAN DASHBOARD
+// ==========================================
+function renderPage(){
+  const main = document.querySelector('#mainContent');
+  if(!main) return;
+
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const isAtlet = currentUser.peran === 'Atlet';
+  const isCoachOrAdmin = currentUser.peran === 'Admin' || currentUser.peran === 'Pelatih';
+
+  // 1. BERANDA
+  if(activeMenu === 'Beranda'){
+    const totalAtlet = (db.Pengguna || []).filter(u => u.peran === 'Atlet').length;
+    const myRecords = (db.Evaluasi_Rekor || []).filter(r => String(r.id_atlet) === String(currentUser.id) || r.nama_atlet === currentUser.nama);
+    const pendingReg = (db.Pendaftaran_Online || []).filter(r => r.status_pendaftaran === 'Menunggu Verifikasi').length;
+
+    main.innerHTML = `
+      <section class="welcome">
+        <span class="pill">🏊‍♂️ PORTAL RESMI ${esc(clubName)}</span>
+        <h1>Selamat Datang, ${esc(currentUser.nama)}!</h1>
+        <p>Pantau perkembangan teknik renang, catatan waktu terbaik (Personal Best), kehadiran kolam, dan administrasi klub.</p>
+      </section>
+
+      <div class="stats">
+        <article class="stat">
+          <div class="staticon" style="background:#e0f2fe">🏊</div>
+          <div>
+            <strong>${isAtlet ? (currentUser.kelompok_umur || 'Atlet') : totalAtlet + ' Atlet'}</strong>
+            <span>${isAtlet ? 'Kelompok Umur' : 'Total Perenang Aktif'}</span>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="staticon" style="background:#f0fdfa">🌊</div>
+          <div>
+            <strong>${(db.Program_Latihan || []).length} Kelas</strong>
+            <span>Program & Gaya Renang</span>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="staticon" style="background:#fffbeb">⏱️</div>
+          <div>
+            <strong>${isAtlet ? myRecords.length : (db.Evaluasi_Rekor || []).length} Catatan</strong>
+            <span>${isAtlet ? 'Rekor Waktu Saya' : 'Evaluasi & Rekor PB'}</span>
+          </div>
+        </article>
+        <article class="stat">
+          <div class="staticon" style="background:#fff1f2">${currentUser.peran === 'Admin' ? '📝' : '🏆'}</div>
+          <div>
+            <strong>${currentUser.peran === 'Admin' ? pendingReg + ' Baru' : (db.Jadwal_Kejuaraan || []).length + ' Agenda'}</strong>
+            <span>${currentUser.peran === 'Admin' ? 'Pendaftar Menunggu' : 'Time Trial & Lomba'}</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-title">Akses Cepat Menu Klub 🌊</div>
+      <div class="features">
+        ${currentUser.peran === 'Admin' ? `
+          <button class="feature" data-goto="Pendaftaran Baru">
+            <div>
+              <span class="ico">📝</span>
+              <h3>Pendaftaran Baru & Berkas PDF</h3>
+              <p>Periksa formulir pendaftar online, buka berkas Akta/Pas Foto di Google Drive, dan unduh bukti PDF.</p>
+            </div>
+            <span class="feature-badge">${pendingReg} Menunggu Verifikasi</span>
+          </button>
+        ` : ''}
+
+        <button class="feature" data-goto="Evaluasi & Rekor">
+          <div>
+            <span class="ico">⏱️</span>
+            <h3>${isAtlet ? 'Rekor Waktu & Evaluasi Saya' : 'Input Rekor Waktu & Evaluasi'}</h3>
+            <p>Catatan waktu nomor perlombaan (50m/100m), skor teknik gerakan, dan status kelulusan tingkat.</p>
+          </div>
+          <span class="feature-badge">${(db.Evaluasi_Rekor || []).length} Data Rekor</span>
+        </button>
+
+        <button class="feature" data-goto="Absensi Kolam">
+          <div>
+            <span class="ico">📋</span>
+            <h3>Absensi Latihan Kolam</h3>
+            <p>Rekap kehadiran sesi latihan pagi & sore beserta catatan volume jarak renang atlet.</p>
+          </div>
+          <span class="feature-badge">${(db.Absensi_Kolam || []).length} Jurnal Kehadiran</span>
+        </button>
+
+        <button class="feature" data-goto="Iuran Bulanan">
+          <div>
+            <span class="ico">💳</span>
+            <h3>${isAtlet ? 'Invoice & Status Iuran Saya' : 'Iuran Bulanan & Invoice PDF'}</h3>
+            <p>Kelola pembayaran SPP bulanan dan cetak/unduh invoice resmi format PDF untuk dikirim ke WA.</p>
+          </div>
+          <span class="feature-badge">Cetak Invoice PDF</span>
+        </button>
+      </div>
+    `;
+
+    main.querySelectorAll('[data-goto]').forEach(b => {
+      b.onclick = () => {
+        activeMenu = b.dataset.goto;
+        renderShell();
+      };
+    });
+    return;
+  }
+
+  // 2. PENDAFTARAN BARU (ADMIN)
+  if(activeMenu === 'Pendaftaran Baru'){
+    const list = db.Pendaftaran_Online || [];
+    const rows = list.map(r => {
+      const isPending = r.status_pendaftaran === 'Menunggu Verifikasi';
+      const hasAkta = r.link_akta && String(r.link_akta).startsWith('http');
+      const hasFoto = r.link_foto && String(r.link_foto).startsWith('http');
+
+      return `
+        <tr>
+          <td>
+            <b>${esc(r.no_reg)}</b>
+            <div style="font-size:11.5px;color:var(--muted)">📅 ${fmtDate(r.tanggal_daftar)}</div>
+          </td>
+          <td>
+            <b>${esc(r.nama_lengkap)}</b> (${esc(r.jenis_kelamin === 'Laki-laki' ? 'L' : 'P')})
+            <div style="font-size:11.5px;color:var(--muted)">${esc(r.kelompok_umur)} · ${esc(r.asal_sekolah)}</div>
+          </td>
+          <td>
+            <b>${esc(r.program_pilihan)}</b>
+            <div style="font-size:11.5px;color:var(--muted)">${esc(r.sesi_pilihan)}</div>
+          </td>
+          <td>
+            <div class="row">
+              ${hasAkta ? `<a href="${esc(r.link_akta)}" target="_blank" class="btn small">📄 Akta</a>` : '<span style="font-size:11px;color:var(--muted)">-</span>'}
+              ${hasFoto ? `<a href="${esc(r.link_foto)}" target="_blank" class="btn small">🖼️ Foto</a>` : ''}
+            </div>
+          </td>
+          <td>
+            <span class="badge ${r.status_pendaftaran === 'Diterima' ? 'ok' : (isPending ? 'warn' : 'danger')}">
+              ${esc(r.status_pendaftaran)}
+            </span>
+          </td>
+          <td>
+            <div class="row">
+              <button class="btn small primary" data-pdfreg="${esc(r.id)}">📄 Form PDF</button>
+              ${isPending ? `<button class="btn small teal" data-acceptreg="${esc(r.id)}">✅ Terima</button>` : ''}
+              <button class="btn small danger" data-delreg="${esc(r.id)}">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    main.innerHTML = pageHead(
+      'Data Pendaftaran Online & Berkas Digital 📝',
+      'Periksa berkas Akta Lahir & Pas Foto di Google Drive, unduh bukti PDF, dan aktifkan akun atlet.',
+      `<button class="btn primary" id="btnOpenPublicForm">＋ Buka Form Pendaftaran</button>`
+    ) + `
+      <section class="card">
+        ${renderTable(['No. Reg & Tgl', 'Calon Atlet', 'Program & Sesi', 'Berkas Lampiran', 'Status', 'Bukti PDF & Aksi'], rows)}
+      </section>
+    `;
+
+    document.querySelector('#btnOpenPublicForm').onclick = () => {
+      currentUser = null;
+      publicView = 'register';
+      renderPublic();
+    };
+
+    main.querySelectorAll('[data-pdfreg]').forEach(b => {
+      b.onclick = () => {
+        const r = list.find(x => String(x.id) === b.dataset.pdfreg);
+        if(r) openRegistrationPdfModal(r, false);
+      };
+    });
+
+    main.querySelectorAll('[data-acceptreg]').forEach(b => {
+      b.onclick = async () => {
+        const r = list.find(x => String(x.id) === b.dataset.acceptreg);
+        if(!r) return;
+        if(!confirm(`Terima ${r.nama_lengkap} sebagai atlet dan buatkan akun login otomatis?`)) return;
+
+        r.status_pendaftaran = 'Diterima';
+        const baseUname = String(r.nama_panggilan || r.nama_lengkap).toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(10 + Math.random() * 89);
+        const newAtletId = 'u-' + Date.now();
+        const newUser = {
+          id: newAtletId,
+          nama: r.nama_lengkap,
+          username: baseUname,
+          password: 'atlet123',
+          peran: 'Atlet',
+          kelompok_umur: r.kelompok_umur,
+          no_hp: r.no_wa
+        };
+
+        db.Pengguna.push(newUser);
+        saveLocal();
+        renderShell();
+
+        await pushToCloud({ sheet: 'Pendaftaran_Online', action: 'update', id: r.id, row: { status_pendaftaran: 'Diterima' } });
+        await pushToCloud({ sheet: 'Pengguna', action: 'add', row: newUser });
+
+        dialog('✅ Akun Atlet Berhasil Dibuat!', `
+          <div class="notice" style="margin-top:0">
+            Atlet <b>${esc(r.nama_lengkap)}</b> telah resmi diterima! Berikut detail akun login untuk diberikan kepada orang tua/atlet:
+          </div>
+          <div class="clubitem" style="margin-bottom:12px">
+            <b>Username Login:</b> <code>${esc(baseUname)}</code><br>
+            <b>Password Default:</b> <code>atlet123</code>
+          </div>
+          <button type="button" class="btn primary" id="btnPrintAcceptedPdf" style="width:100%">📄 Unduh Bukti Pendaftaran Resmi (.pdf)</button>
+        `);
+
+        if(document.querySelector('#btnPrintAcceptedPdf')){
+          document.querySelector('#btnPrintAcceptedPdf').onclick = () => {
+            document.querySelectorAll('[data-close]').forEach(btn => btn.click());
+            openRegistrationPdfModal(r, false);
+          };
+        }
+      };
+    });
+
+    main.querySelectorAll('[data-delreg]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus data pendaftaran ini?')){
+          const id = b.dataset.delreg;
+          db.Pendaftaran_Online = db.Pendaftaran_Online.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Pendaftaran_Online', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 3. PUSAT PENGATURAN SELURUH APLIKASI (ADMIN)
+  if(activeMenu === 'Pengaturan'){
+    const curLogo = getSetting('logo_klub', '');
+    const curPrimary = getSetting('tema_warna', '#0284c7');
+    const curSecondary = getSetting('tema_sekunder', '#0d9488');
+    const curBgMode = getSetting('bg_mode', 'wave');
+    const curBgImage = getSetting('bg_image', '');
+    const adminAcc = (db.Pengguna || []).find(u => u.id === 'u-admin' || u.peran === 'Admin') || currentUser;
+
+    main.innerHTML = pageHead('Pusat Pengaturan Seluruh Aplikasi ⚙️', 'Kelola identitas klub, tampilan visual, formulir pendaftaran, tarif iuran, akun admin, dan database.') + `
+      <div class="tab-bar">
+        <button class="tab-btn ${settingsTab === 'umum' ? 'active' : ''}" data-stab="umum">🏊 Identitas & Halaman Login</button>
+        <button class="tab-btn ${settingsTab === 'tampilan' ? 'active' : ''}" data-stab="tampilan">🎨 Logo, Tema & Background</button>
+        <button class="tab-btn ${settingsTab === 'pendaftaran' ? 'active' : ''}" data-stab="pendaftaran">📝 Pendaftaran & Berkas</button>
+        <button class="tab-btn ${settingsTab === 'keuangan' ? 'active' : ''}" data-stab="keuangan">💳 Keuangan & Rekening</button>
+        <button class="tab-btn ${settingsTab === 'sistem' ? 'active' : ''}" data-stab="sistem">🔐 Akun Admin & Database</button>
+      </div>
+
+      ${settingsTab === 'umum' ? `
+        <section class="card">
+          <h2>Identitas Klub & Teks Halaman Depan</h2>
+          <form id="formSetUmum">
+            <div class="grid2">
+              <div class="field"><label>Nama Klub / Sekolah Renang</label><input name="nama_klub" value="${esc(getSetting('nama_klub'))}" required></div>
+              <div class="field"><label>Musim Pembinaan Aktif</label><input name="musim_aktif" value="${esc(getSetting('musim_aktif'))}" required></div>
+            </div>
+            <div class="field"><label>Judul Utama Halaman Login (Hero Title)</label><input name="hero_judul" value="${esc(getSetting('hero_judul', 'Melaju Cepat, Berteknik & Berprestasi!'))}" required></div>
+            <div class="field"><label>Semboyan / Tagline Klub</label><input name="tagline" value="${esc(getSetting('tagline'))}" required></div>
+            <div class="grid2">
+              <div class="field"><label>Kepala Pelatih (Tercetak di PDF)</label><input name="kepala_pelatih" value="${esc(getSetting('kepala_pelatih'))}" required></div>
+              <div class="field"><label>Nomor WhatsApp Admin Utama (Format 628xxx)</label><input name="wa_admin" value="${esc(getSetting('wa_admin'))}" required></div>
+            </div>
+            <div class="field"><label>Alamat Lengkap Kolam Utama</label><input name="alamat_kolam" value="${esc(getSetting('alamat_kolam'))}" required></div>
+            <button type="submit" class="btn primary">💾 Simpan Identitas Klub</button>
+          </form>
+        </section>
+      ` : ''}
+
+      ${settingsTab === 'tampilan' ? `
+        <section class="card">
+          <h2>Logo Klub, Tema Warna & Latar Belakang</h2>
+          <div class="row" style="gap:18px;align-items:flex-start;margin-bottom:18px">
+            <div class="brandmark" style="width:76px;height:76px;font-size:34px;border-radius:18px">${renderLogoHtml()}</div>
+            <div style="flex:1;min-width:250px">
+              <div class="field"><label>Unggah Logo Klub (PNG / JPG)</label><input type="file" id="inpLogoFile" accept="image/png,image/jpeg,image/webp"></div>
+              <div class="field">
+                <label>Atau URL Logo Online</label>
+                <div class="row">
+                  <input id="inpLogoUrl" value="${curLogo.startsWith('http') ? esc(curLogo) : ''}" placeholder="https://.../logo.png" style="flex:1">
+                  <button type="button" class="btn primary" id="btnSaveLogoUrl">Terapkan</button>
+                  ${curLogo ? `<button type="button" class="btn danger" id="btnResetLogo">Hapus</button>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Pilih Paket Warna Aplikasi & Dokumen PDF</label>
+          <div class="swatch-grid">
+            ${THEME_PRESETS.map(t => `
+              <button type="button" class="swatch-btn ${curPrimary.toLowerCase() === t.primary.toLowerCase() ? 'active' : ''}" data-preset="${t.primary}|${t.secondary}">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,${t.primary},${t.secondary})"></span>
+                <span>${esc(t.name)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="row" style="margin:12px 0 18px">
+            <div class="field" style="margin:0"><label>Warna Utama</label><input type="color" id="inpCustomPrimary" value="${esc(curPrimary)}" style="width:90px;height:40px;padding:3px"></div>
+            <div class="field" style="margin:0"><label>Warna Pendukung</label><input type="color" id="inpCustomSecondary" value="${esc(curSecondary)}" style="width:90px;height:40px;padding:3px"></div>
+            <button type="button" class="btn primary" id="btnApplyCustomColor" style="align-self:flex-end">Terapkan Warna</button>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label>Gaya Background Halaman</label>
+              <select id="selBgMode">
+                <option value="wave" ${curBgMode === 'wave' ? 'selected' : ''}>🌊 Pola Gelombang Air (Aquatic Wave)</option>
+                <option value="clean" ${curBgMode === 'clean' ? 'selected' : ''}>❄️ Biru Es Minimalis (Clean)</option>
+                <option value="gradient" ${curBgMode === 'gradient' ? 'selected' : ''}>🌅 Gradien Laut Cerah</option>
+                <option value="cream" ${curBgMode === 'cream' ? 'selected' : ''}>🏖️ Krem Pasir Hangat</option>
+                <option value="custom" ${curBgMode === 'custom' ? 'selected' : ''}>🖼️ Foto Background Kustom</option>
+              </select>
+            </div>
+            <div class="field"><label>Unggah Foto Background Kustom</label><input type="file" id="inpBgFile" accept="image/png,image/jpeg,image/webp"></div>
+          </div>
+          ${curBgImage ? `<button type="button" class="btn danger small" id="btnClearBgImg">Hapus Foto Background</button>` : ''}
+        </section>
+      ` : ''}
+
+      ${settingsTab === 'pendaftaran' ? `
+        <section class="card">
+          <h2>Pengaturan Formulir Pendaftaran & Syarat Berkas</h2>
+          <form id="formSetReg">
+            <div class="grid2">
+              <div class="field">
+                <label>Status Pendaftaran Online di Halaman Depan</label>
+                <select name="status_pendaftaran_buka">
+                  <option value="Buka" ${getSetting('status_pendaftaran_buka', 'Buka') === 'Buka' ? 'selected' : ''}>🟢 Dibuka (Tampilkan Tombol Daftar)</option>
+                  <option value="Tutup" ${getSetting('status_pendaftaran_buka') === 'Tutup' ? 'selected' : ''}>🔴 Ditutup Sementara</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Syarat Unggah Akta Lahir & Pas Foto (Maks. 10MB)</label>
+                <select name="wajib_berkas_pendaftaran">
+                  <option value="Wajib" ${getSetting('wajib_berkas_pendaftaran', 'Wajib') === 'Wajib' ? 'selected' : ''}>📌 Wajib Diunggah Saat Mendaftar</option>
+                  <option value="Opsional" ${getSetting('wajib_berkas_pendaftaran') === 'Opsional' ? 'selected' : ''}>📎 Opsional (Boleh Menyusul)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Petunjuk Berkas di Formulir Pendaftaran</label>
+              <textarea name="catatan_pendaftaran" required>${esc(getSetting('catatan_pendaftaran'))}</textarea>
+            </div>
+            <button type="submit" class="btn primary">💾 Simpan Pengaturan Pendaftaran</button>
+          </form>
+        </section>
+      ` : ''}
+
+      ${settingsTab === 'keuangan' ? `
+        <section class="card">
+          <h2>Pengaturan Iuran Bulanan & Rekening Invoice PDF</h2>
+          <form id="formSetKeu">
+            <div class="field">
+              <label>Nominal Iuran Bulanan Default (Rp)</label>
+              <input name="nominal_iuran_default" type="number" value="${esc(getSetting('nominal_iuran_default', '350000'))}" required>
+            </div>
+            <div class="field">
+              <label>Informasi Rekening Pembayaran (Tercetak pada Invoice PDF)</label>
+              <input name="info_rekening" value="${esc(getSetting('info_rekening'))}" required placeholder="Contoh: Bank BCA 1234567890 a.n. Cipta Tirta Swimming School">
+            </div>
+            <button type="submit" class="btn primary">💾 Simpan Pengaturan Keuangan</button>
+          </form>
+        </section>
+      ` : ''}
+
+      ${settingsTab === 'sistem' ? `
+        <section class="card">
+          <h2>Ubah Password Akun Admin Utama</h2>
+          <form id="formSetAdmin">
+            <div class="grid3">
+              <div class="field"><label>Nama Tampilan Admin</label><input name="nama" value="${esc(adminAcc.nama)}" required></div>
+              <div class="field"><label>Username Login</label><input name="username" value="${esc(adminAcc.username)}" required></div>
+              <div class="field"><label>Kata Sandi Baru</label><input name="password" value="${esc(adminAcc.password)}" required></div>
+            </div>
+            <button type="submit" class="btn primary">🔐 Perbarui Akun Admin</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Koneksi Google Sheets & Google Drive</h2>
+          <p style="color:var(--muted);font-size:13px;margin:0 0 10px">
+            Status Koneksi: <b>${isOnlineConnected ? '🟢 Terhubung ke Google Sheets & Google Drive' : '🟡 Mode Lokal Browser'}</b>
+          </p>
+          <div class="row">
+            <button type="button" class="btn" id="btnCfgApi">⚙️ Atur URL Google Apps Script</button>
+            ${apiUrl ? `<button type="button" class="btn teal" id="btnForceSync">🔄 Sinkronkan Data Sekarang</button>` : ''}
+            <button type="button" class="btn danger" id="btnResetCache">🗑️ Reset Cache Lokal Browser</button>
+          </div>
+        </section>
+      ` : ''}
+    `;
+
+    // Tab switching
+    main.querySelectorAll('[data-stab]').forEach(b => {
+      b.onclick = () => {
+        settingsTab = b.dataset.stab;
+        renderShell();
+      };
+    });
+
+    // Tab 1: Umum
+    if(document.querySelector('#formSetUmum')){
+      document.querySelector('#formSetUmum').onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        for(const k of ['nama_klub','musim_aktif','hero_judul','tagline','kepala_pelatih','wa_admin','alamat_kolam']){
+          await saveSettingBoth(k, fd.get(k).trim());
+        }
+        toast('✅ Identitas klub berhasil disimpan!');
+        renderShell();
+      };
+    }
+
+    // Tab 2: Tampilan
+    if(document.querySelector('#inpLogoFile')){
+      document.querySelector('#inpLogoFile').onchange = async e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        try {
+          const compressed = await compressImageFile(file, 180, 180, 'image/png', 0.85);
+          await saveSettingBoth('logo_klub', compressed);
+          toast('✅ Logo klub diperbarui!');
+          renderShell();
+        } catch(err) { alert('Gagal memproses logo.'); }
+      };
+      document.querySelector('#btnSaveLogoUrl').onclick = async () => {
+        await saveSettingBoth('logo_klub', document.querySelector('#inpLogoUrl').value.trim());
+        toast('✅ URL Logo disimpan!');
+        renderShell();
+      };
+      if(document.querySelector('#btnResetLogo')){
+        document.querySelector('#btnResetLogo').onclick = async () => {
+          await saveSettingBoth('logo_klub', '');
+          toast('Logo dikembalikan ke standar.');
+          renderShell();
+        };
+      }
+      main.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.onclick = async () => {
+          const [p, s] = btn.dataset.preset.split('|');
+          await saveSettingBoth('tema_warna', p);
+          await saveSettingBoth('tema_sekunder', s);
+          toast('🎨 Tema warna diterapkan!');
+          renderShell();
+        };
+      });
+      document.querySelector('#btnApplyCustomColor').onclick = async () => {
+        await saveSettingBoth('tema_warna', document.querySelector('#inpCustomPrimary').value);
+        await saveSettingBoth('tema_sekunder', document.querySelector('#inpCustomSecondary').value);
+        toast('🎨 Warna kustom diterapkan!');
+        renderShell();
+      };
+      document.querySelector('#selBgMode').onchange = async e => {
+        await saveSettingBoth('bg_mode', e.target.value);
+        toast('🖼️ Gaya background diperbarui!');
+        renderShell();
+      };
+      document.querySelector('#inpBgFile').onchange = async e => {
+        const file = e.target.files[0];
+        if(!file) return;
+        try {
+          const compressedBg = await compressImageFile(file, 960, 540, 'image/jpeg', 0.65);
+          await saveSettingBoth('bg_image', compressedBg);
+          await saveSettingBoth('bg_mode', 'custom');
+          toast('🖼️ Foto background diterapkan!');
+          renderShell();
+        } catch(err) { alert('Gagal memproses foto background.'); }
+      };
+      if(document.querySelector('#btnClearBgImg')){
+        document.querySelector('#btnClearBgImg').onclick = async () => {
+          await saveSettingBoth('bg_image', '');
+          await saveSettingBoth('bg_mode', 'wave');
+          toast('Foto background dihapus.');
+          renderShell();
+        };
+      }
+    }
+
+    // Tab 3: Pendaftaran
+    if(document.querySelector('#formSetReg')){
+      document.querySelector('#formSetReg').onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        for(const k of ['status_pendaftaran_buka','wajib_berkas_pendaftaran','catatan_pendaftaran']){
+          await saveSettingBoth(k, fd.get(k).trim());
+        }
+        toast('✅ Pengaturan formulir pendaftaran disimpan!');
+      };
+    }
+
+    // Tab 4: Keuangan
+    if(document.querySelector('#formSetKeu')){
+      document.querySelector('#formSetKeu').onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        await saveSettingBoth('nominal_iuran_default', fd.get('nominal_iuran_default').trim());
+        await saveSettingBoth('info_rekening', fd.get('info_rekening').trim());
+        toast('✅ Pengaturan keuangan & rekening disimpan!');
+      };
+    }
+
+    // Tab 5: Sistem & Admin
+    if(document.querySelector('#formSetAdmin')){
+      document.querySelector('#formSetAdmin').onsubmit = async e => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        adminAcc.nama = fd.get('nama').trim();
+        adminAcc.username = fd.get('username').trim();
+        adminAcc.password = fd.get('password');
+        if(currentUser.id === adminAcc.id) currentUser = adminAcc;
+        saveLocal();
+        await pushToCloud({
+          sheet: 'Pengguna',
+          action: 'update',
+          id: adminAcc.id,
+          row: { nama: adminAcc.nama, username: adminAcc.username, password: adminAcc.password }
+        });
+        toast('🔐 Kredensial Admin diperbarui!');
+        renderShell();
+      };
+    }
+    if(document.querySelector('#btnCfgApi')){
+      document.querySelector('#btnCfgApi').onclick = () => openApiConfigModal(() => renderShell());
+    }
+    if(document.querySelector('#btnForceSync')){
+      document.querySelector('#btnForceSync').onclick = async () => {
+        await syncFromCloud(false);
+        renderShell();
+      };
+    }
+    if(document.querySelector('#btnResetCache')){
+      document.querySelector('#btnResetCache').onclick = async () => {
+        if(confirm('Hapus cache lokal browser dan muat ulang data terbaru dari Google Sheets?')){
+          localStorage.removeItem(LOCAL_KEY);
+          if(apiUrl) await syncFromCloud(false);
+          else db = structuredClone(seedData);
+          renderShell();
+        }
+      };
+    }
+    return;
+  }
+
+  // 4. PROFIL KLUB
+  if(activeMenu === 'Profil Klub'){
+    main.innerHTML = pageHead('Profil Klub Renang 🏊', 'Identitas resmi dan fasilitas pembinaan atlet.') + `
+      <section class="card">
+        <div class="row" style="gap:16px;margin-bottom:10px">
+          <span class="brandmark" style="width:64px;height:64px;font-size:30px">${renderLogoHtml()}</span>
+          <div>
+            <h2 style="margin:0">${esc(clubName)}</h2>
+            <p style="color:var(--primary);font-weight:700;margin:2px 0 0">${esc(getSetting('tagline'))}</p>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="clubitem"><b>📍 Lokasi Kolam Utama</b>${esc(getSetting('alamat_kolam'))}</div>
+          <div class="clubitem"><b>⏱️ Kepala Pelatih (Head Coach)</b>${esc(getSetting('kepala_pelatih'))}</div>
+          <div class="clubitem"><b>🗓️ Musim Pembinaan Aktif</b>${esc(getSetting('musim_aktif'))}</div>
+          <div class="clubitem"><b>📱 WhatsApp Administrasi</b>${esc(getSetting('wa_admin', '6281200000001'))}</div>
+        </div>
+        ${currentUser.peran === 'Admin' ? `
+          <div class="row" style="margin-top:16px">
+            <button class="btn primary" id="btnGoCustom">⚙️ Ubah Profil, Logo & Pengaturan</button>
+          </div>
+        ` : ''}
+      </section>
+      <section class="card">
+        <h2>🌊 Visi & Filosofi Kepelatihan</h2>
+        <p><b>Visi:</b> Menjadi sekolah dan klub renang unggulan yang melahirkan perenang berkarakter disiplin, menguasai teknik akuatik modern, dan berprestasi di tingkat daerah hingga nasional.</p>
+        <p><b>Misi:</b> Menerapkan kurikulum latihan bertahap sesuai kelompok umur, mengutamakan keselamatan air (*water safety*), serta membangun kerja sama harmonis antara pelatih, atlet, dan orang tua.</p>
+      </section>
+    `;
+
+    if(document.querySelector('#btnGoCustom')){
+      document.querySelector('#btnGoCustom').onclick = () => { activeMenu = 'Pengaturan'; settingsTab = 'umum'; renderShell(); };
+    }
+    return;
+  }
+
+  // 5. PROGRAM LATIHAN
+  if(activeMenu === 'Program Latihan'){
+    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddProg">＋ Tambah Program</button>` : '';
+    main.innerHTML = pageHead('Program & Kelas Renang 🌊', 'Jenjang pembinaan teknik renang dari dasar hingga tim prestasi.', addBtn) + `
+      <div class="features" style="grid-template-columns:repeat(auto-fill,minmax(290px,1fr))">
+        ${(db.Program_Latihan || []).map(p => {
+          const matCount = (db.Materi_Teknik || []).filter(m => m.program === p.nama_program).length;
+          return `
+            <article class="feature" style="border-top:5px solid ${esc(p.warna || 'var(--primary)')}">
+              <div>
+                <div class="row" style="justify-content:space-between;margin-bottom:6px">
+                  <span class="ico" style="margin:0">${esc(p.ikon || '🏊')}</span>
+                  <span class="badge info">${esc(p.kode)}</span>
+                </div>
+                <h3>${esc(p.nama_program)}</h3>
+                <p>${esc(p.deskripsi)}</p>
+              </div>
+              <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+                <span class="badge">🎬 ${matCount} Materi Teknik</span>
+                ${currentUser.peran === 'Admin' ? `<button class="btn small danger" style="margin-left:auto" data-delprog="${esc(p.id)}">Hapus</button>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    if(document.querySelector('#btnAddProg')){
+      document.querySelector('#btnAddProg').onclick = () => {
+        dialog('Tambah Program Latihan Baru', `
+          <form>
+            <div class="grid2">
+              <div class="field"><label>Kode Program</label><input name="kode" required placeholder="Misal: SPRINT"></div>
+              <div class="field"><label>Ikon Emoji</label><input name="ikon" value="🏊‍♂️" required></div>
+            </div>
+            <div class="field"><label>Nama Program / Kelas</label><input name="nama_program" required placeholder="Misal: Spesialis Sprint 50m"></div>
+            <div class="field"><label>Deskripsi Fokus Latihan</label><textarea name="deskripsi" required></textarea></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Program</button>
+          </form>
+        `, async (fd, modal) => {
+          const row = {
+            id: 'prg-' + Date.now(),
+            kode: fd.get('kode'),
+            nama_program: fd.get('nama_program'),
+            ikon: fd.get('ikon'),
+            warna: getSetting('tema_warna', '#0284c7'),
+            deskripsi: fd.get('deskripsi')
+          };
+          db.Program_Latihan.push(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Program_Latihan', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-delprog]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus program latihan ini?')){
+          const id = b.dataset.delprog;
+          db.Program_Latihan = db.Program_Latihan.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Program_Latihan', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 6. MATERI TEKNIK
+  if(activeMenu === 'Materi Teknik'){
+    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddMat">＋ Tambah Materi Teknik</button>` : '';
+    const rows = (db.Materi_Teknik || []).map(m => {
+      const isYt = String(m.format).toUpperCase() === 'YOUTUBE';
+      return `
+        <tr>
+          <td><b>${esc(m.judul)}</b><div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(m.deskripsi)}</div></td>
+          <td><span class="badge info">${esc(m.program)}</span></td>
+          <td><span class="fmt-tag ${isYt ? 'fmt-yt' : 'fmt-url'}">${isYt ? '▶️ YOUTUBE' : '🔗 TAUTAN'}</span></td>
+          <td>
+            <div class="row">
+              <button class="btn small primary" data-viewmat="${esc(m.id)}">${isYt ? '▶️ Putar' : '🌐 Buka'}</button>
+              ${isCoachOrAdmin ? `<button class="btn small danger" data-delmat="${esc(m.id)}">Hapus</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    main.innerHTML = pageHead('Materi & Video Teknik Renang 🎬', 'Referensi gerakan gaya renang, pemanasan darat, dan strategi lomba.', addBtn) + `
+      <section class="card">${renderTable(['Judul Materi', 'Program', 'Format', 'Aksi'], rows)}</section>
+    `;
+
+    if(document.querySelector('#btnAddMat')){
+      document.querySelector('#btnAddMat').onclick = () => {
+        dialog('Tambah Materi Teknik Renang', `
+          <form>
+            <div class="field"><label>Judul Materi</label><input name="judul" required></div>
+            <div class="field">
+              <label>Program Latihan</label>
+              <select name="program" required>
+                ${(db.Program_Latihan || []).map(p => `<option value="${esc(p.nama_program)}">${esc(p.nama_program)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label>Jenis Sumber</label>
+              <select name="format"><option value="YOUTUBE">▶️ Video YouTube</option><option value="URL">🔗 Tautan Web / PDF</option></select>
+            </div>
+            <div class="field"><label>URL / Tautan Sumber</label><input name="url_sumber" type="url" required placeholder="https://..."></div>
+            <div class="field"><label>Catatan Gerakan</label><textarea name="deskripsi" required></textarea></div>
+            <button class="btn primary" style="width:100%">🚀 Terbitkan Materi</button>
+          </form>
+        `, async (fd, modal) => {
+          const row = {
+            id: 'mat-' + Date.now(),
+            judul: fd.get('judul'),
+            program: fd.get('program'),
+            format: fd.get('format'),
+            deskripsi: fd.get('deskripsi'),
+            url_sumber: fd.get('url_sumber').trim()
+          };
+          db.Materi_Teknik.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Materi_Teknik', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-viewmat]').forEach(b => {
+      b.onclick = () => {
+        const m = (db.Materi_Teknik || []).find(x => String(x.id) === b.dataset.viewmat);
+        if(!m) return;
+        const embed = getYouTubeEmbed(m.url_sumber);
+        const content = embed
+          ? `<div class="video-responsive"><iframe src="${embed}" allowfullscreen></iframe></div>`
+          : `<div style="text-align:center;padding:24px;background:var(--primary-soft);border-radius:14px"><p>${esc(m.deskripsi)}</p><a class="btn primary" href="${esc(m.url_sumber)}" target="_blank">🌐 Buka Tautan Materi ↗</a></div>`;
+        dialog(`🎬 ${esc(m.judul)}`, `<p style="color:var(--muted);font-size:13.5px">${esc(m.deskripsi)}</p>${content}`, null, '660px');
+      };
+    });
+
+    main.querySelectorAll('[data-delmat]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus materi ini?')){
+          const id = b.dataset.delmat;
+          db.Materi_Teknik = db.Materi_Teknik.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Materi_Teknik', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 7. EVALUASI & REKOR
+  if(activeMenu === 'Evaluasi & Rekor'){
+    const list = isAtlet
+      ? (db.Evaluasi_Rekor || []).filter(r => String(r.id_atlet) === String(currentUser.id) || r.nama_atlet === currentUser.nama)
+      : (db.Evaluasi_Rekor || []);
+    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddRekor">＋ Input Catatan Waktu & Evaluasi</button>` : '';
+
+    const rows = list.map(r => `
+      <tr>
+        <td><b>${esc(r.nama_atlet)}</b><div style="font-size:11.5px;color:var(--muted)">📅 ${fmtDate(r.tanggal)}</div></td>
+        <td><b>${esc(r.nomor_lomba)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(r.program)}</div></td>
+        <td><span class="pb-time">⏱️ ${esc(r.catatan_waktu)}</span></td>
+        <td>
+          <div><b>Skor: ${esc(r.skor_teknik)}/100</b> <span class="stars">${starStr(r.bintang)}</span></div>
+          <span class="badge ${r.status_tingkat === 'Lulus Tingkat' || r.status_tingkat === 'Siap Lomba' ? 'ok' : 'info'}">${esc(r.status_tingkat)}</span>
+        </td>
+        <td style="max-width:230px;font-size:12.5px">"${esc(r.catatan_pelatih)}"</td>
+        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delrekor="${esc(r.id)}">Hapus</button></td>` : ''}
+      </tr>
+    `);
+
+    main.innerHTML = pageHead(isAtlet ? 'Rekor Waktu (Personal Best) Saya ⏱️' : 'Evaluasi Teknik & Catatan Waktu Atlet ⏱️', 'Pencatatan waktu tempuh resmi dan penilaian teknik gerakan.', addBtn) + `
+      <section class="card">${renderTable(['Atlet & Tanggal', 'Nomor Lomba', 'Catatan Waktu', 'Teknik & Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}</section>
+    `;
+
+    if(document.querySelector('#btnAddRekor')){
+      document.querySelector('#btnAddRekor').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        dialog('Input Catatan Waktu & Evaluasi', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Program</label><select name="program">${(db.Program_Latihan || []).map(p => `<option value="${esc(p.nama_program)}">${esc(p.nama_program)}</option>`).join('')}</select></div>
+              <div class="field"><label>Nomor Lomba</label><input name="nomor_lomba" required placeholder="Contoh: 50m Gaya Bebas"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Catatan Waktu</label><input name="catatan_waktu" required placeholder="Contoh: 00:33.85"></div>
+              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Skor Teknik (0-100)</label><input name="skor_teknik" type="number" min="0" max="100" value="90" required></div>
+              <div class="field"><label>Bintang (1-5)</label><select name="bintang"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select></div>
+            </div>
+            <div class="field"><label>Status Tingkat</label><select name="status_tingkat"><option value="Lulus Tingkat">🏅 Lulus Tingkat</option><option value="Siap Lomba">🏆 Siap Lomba</option><option value="Dalam Pembinaan">🌊 Dalam Pembinaan</option></select></div>
+            <div class="field"><label>Catatan Pelatih</label><textarea name="catatan_pelatih" required></textarea></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Rekor</button>
+          </form>
+        `, async (fd, modal) => {
+          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
+          const row = {
+            id: 'ev-' + Date.now(), id_atlet: idAtlet, nama_atlet: namaAtlet,
+            program: fd.get('program'), nomor_lomba: fd.get('nomor_lomba'), catatan_waktu: fd.get('catatan_waktu'),
+            skor_teknik: Number(fd.get('skor_teknik')), bintang: Number(fd.get('bintang')),
+            status_tingkat: fd.get('status_tingkat'), catatan_pelatih: fd.get('catatan_pelatih'), tanggal: fd.get('tanggal')
+          };
+          db.Evaluasi_Rekor.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-delrekor]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus catatan rekor ini?')){
+          const id = b.dataset.delrekor;
+          db.Evaluasi_Rekor = db.Evaluasi_Rekor.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 8. ABSENSI KOLAM
+  if(activeMenu === 'Absensi Kolam'){
+    const list = isAtlet ? (db.Absensi_Kolam || []).filter(a => a.nama_atlet === currentUser.nama) : (db.Absensi_Kolam || []);
+    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddAbs">＋ Catat Kehadiran Kolam</button>` : '';
+    const rows = list.map(a => `
+      <tr>
+        <td><b>${fmtDate(a.tanggal)}</b></td>
+        <td><b>${esc(a.nama_atlet)}</b></td>
+        <td><span class="badge info">${esc(a.sesi)}</span></td>
+        <td><span class="badge ${a.status === 'Hadir' ? 'ok' : (a.status === 'Izin' ? 'warn' : 'danger')}">${esc(a.status)}</span></td>
+        <td>${esc(a.catatan || '—')}</td>
+        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delabs="${esc(a.id)}">Hapus</button></td>` : ''}
+      </tr>
+    `);
+
+    main.innerHTML = pageHead('Jurnal Kehadiran Latihan Kolam 📋', 'Rekap absensi atlet per sesi latihan.', addBtn) + `
+      <section class="card">${renderTable(['Tanggal', 'Nama Atlet', 'Sesi Latihan', 'Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}</section>
+    `;
+
+    if(document.querySelector('#btnAddAbs')){
+      document.querySelector('#btnAddAbs').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        dialog('Catat Kehadiran Latihan', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="nama_atlet" required>${athletes.map(a => `<option value="${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+              <div class="field"><label>Sesi</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
+            </div>
+            <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+            <div class="field"><label>Catatan Latihan</label><input name="catatan" placeholder="Contoh: Total jarak 1.500m"></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Absensi</button>
+          </form>
+        `, async (fd, modal) => {
+          const row = { id: 'abs-' + Date.now(), tanggal: fd.get('tanggal'), nama_atlet: fd.get('nama_atlet'), sesi: fd.get('sesi'), status: fd.get('status'), catatan: fd.get('catatan') };
+          db.Absensi_Kolam.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-delabs]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus data absensi ini?')){
+          const id = b.dataset.delabs;
+          db.Absensi_Kolam = db.Absensi_Kolam.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 9. IURAN BULANAN & INVOICE PDF
+  if(activeMenu === 'Iuran Bulanan'){
+    const list = isAtlet
+      ? (db.Iuran_Bulanan || []).filter(i => String(i.id_atlet) === String(currentUser.id) || i.nama_atlet === currentUser.nama)
+      : (db.Iuran_Bulanan || []);
+    const isAdmin = currentUser.peran === 'Admin';
+    const addBtn = isAdmin ? `<button class="btn primary" id="btnAddSpp">＋ Buat Tagihan Iuran</button>` : '';
+
+    const rows = list.map(i => {
+      const lunas = i.status_bayar === 'Lunas';
+      return `
+        <tr>
+          <td><b>${esc(i.nama_atlet)}</b></td>
+          <td>${esc(i.bulan)}</td>
+          <td><b>${fmtRupiah(i.nominal)}</b></td>
+          <td><span class="badge ${lunas ? 'ok' : 'danger'}">${lunas ? '✅ Lunas' : '⏳ Belum Lunas'}</span></td>
+          <td>${lunas ? `${fmtDate(i.tanggal_bayar)} (${esc(i.metode)})` : '—'}</td>
+          <td>
+            <div class="row">
+              <button class="btn small primary" data-invoice="${esc(i.id)}">📄 Invoice PDF</button>
+              ${isAdmin && !lunas ? `<button class="btn small teal" data-lunasi="${esc(i.id)}">✔️ Lunasi</button>` : ''}
+              ${isAdmin ? `<button class="btn small danger" data-delspp="${esc(i.id)}">Hapus</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    main.innerHTML = pageHead(
+      isAtlet ? 'Invoice & Status Iuran Bulanan Saya 💳' : 'Administrasi Iuran Bulanan & Invoice PDF 💳',
+      'Klik tombol Invoice PDF untuk melihat pratinjau lengkap, mengunduh file .pdf, dan mengirim ke WhatsApp.',
+      addBtn
+    ) + `
+      <section class="card">${renderTable(['Nama Atlet', 'Periode Bulan', 'Nominal', 'Status', 'Tanggal & Metode', 'Invoice & Aksi'], rows)}</section>
+    `;
+
+    main.querySelectorAll('[data-invoice]').forEach(b => {
+      b.onclick = () => {
+        const item = list.find(x => String(x.id) === b.dataset.invoice);
+        if(item) openInvoiceModal(item);
+      };
+    });
+
+    if(document.querySelector('#btnAddSpp')){
+      document.querySelector('#btnAddSpp').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        const defNominal = getSetting('nominal_iuran_default', '350000');
+        dialog('Catat Tagihan / Iuran Bulanan', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Periode Bulan</label><input name="bulan" required value="Desember 2026"></div>
+              <div class="field"><label>Nominal (Rp)</label><input name="nominal" type="number" required value="${esc(defNominal)}"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Status</label><select name="status_bayar"><option value="Belum Lunas">⏳ Belum Lunas (Tagihan)</option><option value="Lunas">✅ Lunas (Kwitansi)</option></select></div>
+              <div class="field"><label>Metode</label><select name="metode"><option>Transfer Bank</option><option>Tunai di Kolam</option><option>QRIS</option><option>-</option></select></div>
+            </div>
+            <button class="btn primary" style="width:100%">💾 Simpan & Buat Invoice</button>
+          </form>
+        `, async (fd, modal) => {
+          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
+          const status = fd.get('status_bayar');
+          const row = {
+            id: 'spp-' + Date.now(),
+            id_atlet: idAtlet,
+            nama_atlet: namaAtlet,
+            bulan: fd.get('bulan'),
+            nominal: Number(fd.get('nominal')),
+            status_bayar: status,
+            tanggal_bayar: status === 'Lunas' ? new Date().toISOString().split('T')[0] : '-',
+            metode: status === 'Lunas' ? fd.get('metode') : '-'
+          };
+          db.Iuran_Bulanan.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'add', row });
+          openInvoiceModal(row);
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-lunasi]').forEach(b => {
+      b.onclick = async () => {
+        const item = (db.Iuran_Bulanan || []).find(x => String(x.id) === b.dataset.lunasi);
+        if(!item) return;
+        item.status_bayar = 'Lunas';
+        item.tanggal_bayar = new Date().toISOString().split('T')[0];
+        item.metode = 'Transfer / Tunai';
+        saveLocal();
+        renderShell();
+        await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'update', id: item.id, row: { status_bayar: item.status_bayar, tanggal_bayar: item.tanggal_bayar, metode: item.metode } });
+      };
+    });
+
+    main.querySelectorAll('[data-delspp]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus tagihan ini?')){
+          const id = b.dataset.delspp;
+          db.Iuran_Bulanan = db.Iuran_Bulanan.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 10. JADWAL & LOMBA
+  if(activeMenu === 'Jadwal & Lomba'){
+    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddJdw">＋ Tambah Agenda</button>` : '';
+    const sorted = [...(db.Jadwal_Kejuaraan || [])].sort((a,b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+    const rows = sorted.map(j => `
+      <tr>
+        <td><b>${fmtDate(j.tanggal)}</b></td>
+        <td><b>${esc(j.nama_agenda)}</b></td>
+        <td>📍 ${esc(j.lokasi)}</td>
+        <td><span class="badge info">${esc(j.kategori)}</span></td>
+        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-deljdw="${esc(j.id)}">Hapus</button></td>` : ''}
+      </tr>
+    `);
+
+    main.innerHTML = pageHead('Kalender Time Trial & Kejuaraan 🏆', 'Jadwal uji catatan waktu dan lomba renang.', addBtn) + `
+      <section class="card">${renderTable(['Tanggal', 'Nama Agenda', 'Lokasi Kolam', 'Kategori', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}</section>
+    `;
+
+    if(document.querySelector('#btnAddJdw')){
+      document.querySelector('#btnAddJdw').onclick = () => {
+        dialog('Tambah Jadwal Lomba / Time Trial', `
+          <form>
+            <div class="field"><label>Nama Agenda</label><input name="nama_agenda" required></div>
+            <div class="grid2">
+              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+              <div class="field"><label>Kategori</label><select name="kategori"><option>Uji Catatan Waktu</option><option>Kejuaraan Resmi</option><option>Latihan Gabungan</option></select></div>
+            </div>
+            <div class="field"><label>Lokasi Kolam</label><input name="lokasi" required></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Agenda</button>
+          </form>
+        `, async (fd, modal) => {
+          const row = { id: 'jdw-' + Date.now(), tanggal: fd.get('tanggal'), nama_agenda: fd.get('nama_agenda'), lokasi: fd.get('lokasi'), kategori: fd.get('kategori') };
+          db.Jadwal_Kejuaraan.push(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Jadwal_Kejuaraan', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-deljdw]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus jadwal ini?')){
+          const id = b.dataset.deljdw;
+          db.Jadwal_Kejuaraan = db.Jadwal_Kejuaraan.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Jadwal_Kejuaraan', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 11. ANGGOTA & PELATIH
+  if(activeMenu === 'Anggota & Pelatih'){
+    const rows = (db.Pengguna || []).map(u => `
+      <tr>
+        <td><b>${esc(u.nama)}</b></td>
+        <td><code>${esc(u.username)}</code></td>
+        <td><span class="badge ${u.peran === 'Admin' ? 'warn' : (u.peran === 'Pelatih' ? 'info' : 'ok')}">${esc(u.peran)}</span></td>
+        <td>${esc(u.kelompok_umur || '-')}</td>
+        <td>${esc(u.no_hp || '-')}</td>
+        <td>${u.id !== 'u-admin' ? `<button class="btn small danger" data-delusr="${esc(u.id)}">Hapus</button>` : '<small style="color:var(--muted)">Utama</small>'}</td>
+      </tr>
+    `);
+
+    main.innerHTML = pageHead('Data Atlet, Pelatih & Admin 👥', 'Kelola daftar anggota perenang dan akses login.', `<button class="btn primary" id="btnAddUsr">＋ Tambah Anggota</button>`) + `
+      <section class="card">${renderTable(['Nama Lengkap', 'Username', 'Peran', 'Kelompok Umur', 'No. HP / WA', 'Aksi'], rows)}</section>
+    `;
+
+    document.querySelector('#btnAddUsr').onclick = () => {
+      dialog('Tambah Anggota / Pelatih', `
+        <form>
+          <div class="field"><label>Nama Lengkap</label><input name="nama" required></div>
+          <div class="grid2">
+            <div class="field"><label>Username</label><input name="username" required></div>
+            <div class="field"><label>Password</label><input name="password" required value="atlet123"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Peran</label><select name="peran"><option value="Atlet">🏊 Atlet</option><option value="Pelatih">⏱️ Pelatih</option><option value="Admin">👑 Admin</option></select></div>
+            <div class="field"><label>Kelompok Umur</label><select name="kelompok_umur"><option>Pemula / Usia Dini (4-7 Tahun)</option><option>KU-5 (8-9 Tahun)</option><option>KU-4 (10-11 Tahun)</option><option>KU-3 (12-13 Tahun)</option><option>KU-2 (14-15 Tahun)</option><option>KU-1 (16-18 Tahun)</option><option>-</option></select></div>
+          </div>
+          <div class="field"><label>No. WhatsApp</label><input name="no_hp" placeholder="0812xxxxxxxx"></div>
+          <button class="btn primary" style="width:100%">💾 Simpan Akun</button>
+        </form>
+      `, async (fd, modal) => {
+        const uname = fd.get('username').trim();
+        if((db.Pengguna || []).some(x => String(x.username).trim() === uname)){ alert('Username sudah dipakai!'); return; }
+        const row = { id: 'u-' + Date.now(), nama: fd.get('nama'), username: uname, password: fd.get('password'), peran: fd.get('peran'), kelompok_umur: fd.get('kelompok_umur'), no_hp: fd.get('no_hp') };
+        db.Pengguna.push(row);
+        saveLocal();
+        modal.remove();
+        renderShell();
+        await pushToCloud({ sheet: 'Pengguna', action: 'add', row });
+      });
+    };
+
+    main.querySelectorAll('[data-delusr]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus pengguna ini?')){
+          const id = b.dataset.delusr;
+          db.Pengguna = db.Pengguna.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Pengguna', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+}
+
+// Inisialisasi
+(async () => {
+  applyAppearance();
+  if(apiUrl){
+    await syncFromCloud(true);
+  }
+  renderPublic();
+})();
+
+})();
+</script>
+</body>
+</html>
