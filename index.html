@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <style>
 :root{
   --ink:#0f172a;
@@ -202,7 +203,7 @@ main{padding:clamp(18px,3vw,34px);min-width:0}
   border-radius:14px;
 }
 .filter-bar input{max-width:290px}
-.filter-bar select{max-width:210px}
+.filter-bar select{max-width:220px}
 
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}
@@ -318,6 +319,59 @@ textarea{min-height:80px;resize:vertical}
   font-size:12px;
   font-weight:700;
   margin-top:8px;
+}
+
+/* Athlete Digital ID Card */
+.id-card-wrap{
+  max-width:440px;
+  margin:0 auto;
+  border-radius:20px;
+  overflow:hidden;
+  background:white;
+  border:2px solid var(--primary);
+  box-shadow:0 20px 45px rgba(15,23,42,0.16);
+}
+.id-card-top{
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:white;
+  padding:18px 20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.id-card-body{
+  padding:20px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:16px;
+  align-items:center;
+}
+.id-qr-box{
+  padding:8px;
+  background:white;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+}
+.id-card-foot{
+  background:#f8fafc;
+  border-top:1px solid var(--line);
+  padding:10px 20px;
+  font-size:11px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+  font-weight:700;
+}
+
+/* SVG Chart Container */
+.chart-box{
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:16px;
 }
 
 /* Theme Swatch Selector */
@@ -556,8 +610,9 @@ textarea{min-height:80px;resize:vertical}
 @media print{
   body *{visibility:hidden}
   #invoicePrintableArea, #invoicePrintableArea *,
-  #regPrintableArea, #regPrintableArea *{visibility:visible}
-  #invoicePrintableArea, #regPrintableArea{
+  #regPrintableArea, #regPrintableArea *,
+  #idCardPrintableArea, #idCardPrintableArea *{visibility:visible}
+  #invoicePrintableArea, #regPrintableArea, #idCardPrintableArea{
     position:fixed;
     left:0;
     top:0;
@@ -596,7 +651,7 @@ textarea{min-height:80px;resize:vertical}
 (()=>{
 'use strict';
 
-const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v4';
+const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v5';
 const URL_KEY = 'cipta-tirta-gas-api-url';
 const SESSION_KEY = 'cipta-tirta-active-session';
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -613,9 +668,10 @@ let activeMenu = 'Beranda';
 let settingsTab = 'umum';
 let publicView = 'login';
 
-// State Filter & Pencarian
 let searchQuery = '';
 let statusFilter = 'Semua';
+let chartAthleteFilter = '';
+let chartEventFilter = '';
 
 const root = document.querySelector('#root');
 
@@ -668,7 +724,8 @@ const seedData = {
     { id: 'mat-2', judul: 'Panduan Pemanasan & Peregangan Sebelum Masuk Kolam', program: 'Pengenalan Air & Mengapung', format: 'URL', deskripsi: 'Daftar gerakan dry-land warm up 15 menit untuk mencegah kram otot.', url_sumber: 'https://www.worldaquatics.com' }
   ],
   Evaluasi_Rekor: [
-    { id: 'ev-1', id_atlet: 'u-atlet1', nama_atlet: 'Bima Pratama', program: 'Gaya Bebas (Freestyle)', nomor_lomba: '50m Gaya Bebas', catatan_waktu: '00:34.25', skor_teknik: 92, bintang: 5, status_tingkat: 'Lulus Tingkat', catatan_pelatih: 'Luncuran start sangat baik, pertahankan ritme napas setiap 3 kayuhan.', tanggal: '2026-11-20' },
+    { id: 'ev-0', id_atlet: 'u-atlet1', nama_atlet: 'Bima Pratama', program: 'Gaya Bebas (Freestyle)', nomor_lomba: '50m Gaya Bebas', catatan_waktu: '00:36.80', skor_teknik: 84, bintang: 4, status_tingkat: 'Dalam Pembinaan', catatan_pelatih: 'Catatan awal bulan Oktober, fokus perbaikan posisi kepala.', tanggal: '2026-10-18' },
+    { id: 'ev-1', id_atlet: 'u-atlet1', nama_atlet: 'Bima Pratama', program: 'Gaya Bebas (Freestyle)', nomor_lomba: '50m Gaya Bebas', catatan_waktu: '00:34.25', skor_teknik: 92, bintang: 5, status_tingkat: 'Lulus Tingkat', catatan_pelatih: 'Luncuran start sangat baik, waktu meningkat 2.55 detik!', tanggal: '2026-11-20' },
     { id: 'ev-2', id_atlet: 'u-atlet2', nama_atlet: 'Nadia Maharani', program: 'Gaya Dada (Breaststroke)', nomor_lomba: '100m Gaya Dada', catatan_waktu: '01:28.40', skor_teknik: 88, bintang: 4, status_tingkat: 'Siap Lomba', catatan_pelatih: 'Lecutan kaki sudah kuat, perbaiki fase meluncur agar lebih hemat tenaga.', tanggal: '2026-11-21' }
   ],
   Absensi_Kolam: [
@@ -730,6 +787,7 @@ try {
 
 const menuIcons = {
   'Beranda': '🏠',
+  'Kartu Anggota': '🪪',
   'Pendaftaran Baru': '📝',
   'Profil Klub': '🏊',
   'Anggota & Pelatih': '👥',
@@ -781,6 +839,41 @@ function fmtBytes(bytes){
   if(bytes < 1024) return bytes + ' B';
   if(bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
   return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+// Konversi string waktu renang "MM:SS.ms" atau "SS.ms" menjadi total detik
+function parseSwimTimeToSeconds(str){
+  if(!str) return null;
+  const clean = String(str).trim().replace(',', '.');
+  const parts = clean.split(':');
+  if(parts.length === 2){
+    const m = parseFloat(parts[0]);
+    const s = parseFloat(parts[1]);
+    return (!isNaN(m) && !isNaN(s)) ? (m * 60 + s) : null;
+  }
+  const s = parseFloat(clean);
+  return !isNaN(s) ? s : null;
+}
+
+// Ekspor Array Objek ke File CSV (Kompatibel Microsoft Excel Indonesia)
+function exportToCsv(filename, headers, rowsArray){
+  const sep = ';';
+  const lines = [headers.join(sep)];
+  rowsArray.forEach(r => {
+    const line = r.map(val => `"${String(val ?? '').replace(/"/g, '""')}"`).join(sep);
+    lines.push(line);
+  });
+  const bom = '\uFEFF';
+  const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast(`📊 Laporan ${filename} berhasil diunduh!`);
 }
 
 function terbilang(nilai){
@@ -1026,6 +1119,295 @@ function dialog(title, bodyHtml, onSubmit, width = '560px', onCloseCallback = nu
     });
   }
   return o;
+}
+
+// ==========================================
+// KARTU ANGGOTA DIGITAL & QR CODE GENERATOR
+// ==========================================
+function buildAthleteCardHtml(userObj){
+  const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
+  const musim = getSetting('musim_aktif', '2026/2027');
+  const memberCode = `CTSS-${String(userObj.id || '001').toUpperCase()}`;
+
+  return `
+    <div id="idCardPrintableArea" class="id-card-wrap">
+      <div class="id-card-top">
+        <div class="brandmark" style="background:rgba(255,255,255,0.2);box-shadow:none">${renderLogoHtml()}</div>
+        <div>
+          <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:15.5px;letter-spacing:.02em">${esc(clubName)}</div>
+          <div style="font-size:11px;opacity:.9">KARTU ANGGOTA RESMI (ATHLETE ID)</div>
+        </div>
+      </div>
+      <div class="id-card-body">
+        <div>
+          <div style="font-size:10.5px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.05em">Nama Atlet / Perenang</div>
+          <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;color:var(--ink);margin-bottom:8px">${esc(userObj.nama)}</div>
+
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px"><b>ID Anggota:</b> <code>${esc(memberCode)}</code></div>
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:3px"><b>Kelompok Umur:</b> ${esc(userObj.kelompok_umur || 'Anggota Aktif')}</div>
+          <div style="font-size:11.5px;color:var(--muted)"><b>No. Kontak:</b> ${esc(userObj.no_hp || '-')}</div>
+        </div>
+        <div class="id-qr-box">
+          <div id="athleteQrTarget" data-qrtext="${esc(memberCode)}"></div>
+          <span style="font-size:9.5px;font-weight:800;color:var(--muted);margin-top:4px">${esc(memberCode)}</span>
+        </div>
+      </div>
+      <div class="id-card-foot">
+        <span>🏊‍♂️ Musim ${esc(musim)}</span>
+        <span>Scan QR untuk Absensi Kolam</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderQrCodeInto(containerEl, text){
+  if(!containerEl) return;
+  containerEl.innerHTML = '';
+  if(typeof QRCode !== 'undefined'){
+    new QRCode(containerEl, {
+      text: String(text),
+      width: 96,
+      height: 96,
+      colorDark: '#0f172a',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    containerEl.innerHTML = `<div style="padding:12px;font-size:11px;font-weight:800;text-align:center">${esc(text)}</div>`;
+  }
+}
+
+function openAthleteCardModal(userObj){
+  const html = `
+    <div style="display:flex;justify-content:center;gap:8px;margin-bottom:16px">
+      <button type="button" class="btn primary" id="btnDownloadIdPdf">📥 Unduh Kartu PDF (.pdf)</button>
+      <button type="button" class="btn" id="btnPrintIdCard">🖨️ Cetak Kartu</button>
+    </div>
+    ${buildAthleteCardHtml(userObj)}
+  `;
+  const modal = dialog(`🪪 Kartu Anggota — ${esc(userObj.nama)}`, html, null, '520px');
+  const qrEl = modal.querySelector('#athleteQrTarget');
+  if(qrEl) renderQrCodeInto(qrEl, qrEl.dataset.qrtext);
+
+  modal.querySelector('#btnPrintIdCard').onclick = () => window.print();
+  modal.querySelector('#btnDownloadIdPdf').onclick = async () => {
+    const btn = modal.querySelector('#btnDownloadIdPdf');
+    const el = modal.querySelector('#idCardPrintableArea');
+    const safeName = String(userObj.nama || 'Atlet').replace(/[^a-zA-Z0-9]/g, '_');
+    if(typeof html2pdf === 'undefined'){ window.print(); return; }
+    btn.disabled = true;
+    btn.textContent = '⏳ Membuat PDF...';
+    try {
+      await html2pdf().set({
+        margin: [15, 15, 15, 15],
+        filename: `Kartu_Anggota_${safeName}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+      }).from(el).save();
+      toast('✅ Kartu Anggota PDF berhasil diunduh!');
+    } catch(e) { window.print(); }
+    finally {
+      btn.disabled = false;
+      btn.textContent = '📥 Unduh Kartu PDF (.pdf)';
+    }
+  };
+}
+
+// ==========================================
+// MODAL SCAN / INPUT CEPAT QR ABSENSI KOLAM
+// ==========================================
+function openQrAttendanceModal(){
+  const html = `
+    <form id="formQrAbs">
+      <div class="grid2">
+        <div class="field"><label>Tanggal Latihan</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+        <div class="field"><label>Sesi Latihan</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
+      </div>
+
+      <div id="qrCameraBox" style="margin-bottom:12px;text-align:center">
+        <button type="button" class="btn teal" id="btnStartQrCam" style="width:100%">📷 Aktifkan Kamera Scan QR Kartu Atlet</button>
+        <video id="qrVideoPreview" class="hidden" playsinline style="width:100%;max-height:240px;border-radius:14px;background:#000;margin-top:8px;object-fit:cover"></video>
+      </div>
+
+      <div class="field">
+        <label>Atau Masukkan / Scan Barcode ID Anggota (Misal: CTSS-U-ATLET1)</label>
+        <div class="row">
+          <input id="inpQrCodeManual" placeholder="Arahkan scanner / ketik kode CTSS-..." style="flex:1" autocomplete="off">
+          <button type="submit" class="btn primary">✅ Catat Hadir</button>
+        </div>
+      </div>
+      <div id="qrScanLog" style="max-height:170px;overflow:auto;margin-top:10px"></div>
+    </form>
+  `;
+
+  let videoStream = null;
+  let scanTimer = null;
+
+  const stopCamera = () => {
+    if(scanTimer) clearInterval(scanTimer);
+    if(videoStream){
+      videoStream.getTracks().forEach(t => t.stop());
+      videoStream = null;
+    }
+  };
+
+  const modal = dialog('📷 Scan QR Code Absensi Kolam', html, null, '540px', stopCamera);
+  const inpCode = modal.querySelector('#inpQrCodeManual');
+  const logBox = modal.querySelector('#qrScanLog');
+  inpCode.focus();
+
+  const processScannedCode = async (rawCode) => {
+    const clean = String(rawCode || '').trim().toUpperCase();
+    if(!clean) return;
+    const rawId = clean.replace(/^CTSS-/, '').toLowerCase();
+    const athlete = (db.Pengguna || []).find(
+      u => u.peran === 'Atlet' && (String(u.id).toLowerCase() === rawId || String(u.username).toLowerCase() === rawId)
+    );
+
+    if(!athlete){
+      toast(`⚠️ Kode "${clean}" tidak ditemukan!`);
+      return;
+    }
+
+    const tgl = modal.querySelector('[name="tanggal"]').value;
+    const sesi = modal.querySelector('[name="sesi"]').value;
+
+    // Cegah double scan pada hari dan sesi yang sama
+    const dup = (db.Absensi_Kolam || []).some(
+      a => a.nama_atlet === athlete.nama && String(a.tanggal).startsWith(tgl) && a.sesi === sesi
+    );
+    if(dup){
+      toast(`ℹ️ ${athlete.nama} sudah tercatat hadir pada sesi ini.`);
+      inpCode.value = '';
+      return;
+    }
+
+    const row = {
+      id: 'abs-' + Date.now(),
+      tanggal: tgl,
+      nama_atlet: athlete.nama,
+      sesi,
+      status: 'Hadir',
+      catatan: 'Scan QR Kartu Anggota'
+    };
+
+    db.Absensi_Kolam.unshift(row);
+    saveLocal();
+    inpCode.value = '';
+    logBox.insertAdjacentHTML('afterbegin', `
+      <div class="file-chip" style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span>✅ <b>${esc(athlete.nama)}</b> (${esc(athlete.kelompok_umur || '-')})</span>
+        <span>Hadir</span>
+      </div>
+    `);
+    renderShell();
+    await pushToCloud({ sheet: 'Absensi_Kolam', action: 'add', row });
+  };
+
+  modal.querySelector('#formQrAbs').onsubmit = e => {
+    e.preventDefault();
+    processScannedCode(inpCode.value);
+  };
+
+  modal.querySelector('#btnStartQrCam').onclick = async () => {
+    const btnCam = modal.querySelector('#btnStartQrCam');
+    const video = modal.querySelector('#qrVideoPreview');
+
+    if(!('BarcodeDetector' in window)){
+      alert('Browser Anda tidak mendukung pemindaian kamera QR langsung. Silakan gunakan alat barcode scanner USB/Bluetooth atau ketik kode ID anggota pada kolom di bawah.');
+      return;
+    }
+
+    try {
+      videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = videoStream;
+      await video.play();
+      video.classList.remove('hidden');
+      btnCam.textContent = '🟢 Kamera Aktif — Arahkan ke QR Code Kartu Atlet';
+      btnCam.disabled = true;
+
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      let lastCode = '';
+      let lastTime = 0;
+
+      scanTimer = setInterval(async () => {
+        try {
+          const codes = await detector.detect(video);
+          if(codes.length > 0){
+            const val = codes[0].rawValue;
+            const now = Date.now();
+            if(val !== lastCode || now - lastTime > 4000){
+              lastCode = val;
+              lastTime = now;
+              processScannedCode(val);
+            }
+          }
+        } catch(err) {}
+      }, 600);
+    } catch(err) {
+      alert('Tidak dapat mengakses kamera: ' + err.message);
+    }
+  };
+}
+
+// ==========================================
+// GRAFIK SVG PERKEMBANGAN CATATAN WAKTU (PB)
+// ==========================================
+function buildProgressChartHtml(records){
+  const valid = records
+    .map(r => ({ ...r, sec: parseSwimTimeToSeconds(r.catatan_waktu) }))
+    .filter(r => r.sec !== null)
+    .sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+
+  if(valid.length < 2){
+    return `<div style="font-size:12.5px;color:var(--muted);padding:8px 0">📈 Tambahkan minimal <b>2 catatan waktu</b> untuk atlet & nomor lomba yang sama guna melihat grafik penurunan waktu (Personal Best).</div>`;
+  }
+
+  const W = 680, H = 200, padL = 56, padR = 28, padT = 26, padB = 38;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const secs = valid.map(v => v.sec);
+  const minS = Math.min(...secs);
+  const maxS = Math.max(...secs);
+  const span = (maxS - minS) || 1;
+
+  // Pada renang, waktu lebih kecil (lebih cepat) berada di posisi lebih tinggi pada grafik
+  const points = valid.map((v, idx) => {
+    const x = padL + (idx / (valid.length - 1)) * innerW;
+    const norm = (v.sec - minS) / span;
+    const y = padT + norm * innerH;
+    return { x, y, label: v.catatan_waktu, tgl: fmtDate(v.tanggal) };
+  });
+
+  const polyPoints = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const diff = (valid[0].sec - valid[valid.length - 1].sec).toFixed(2);
+  const diffBadge = Number(diff) > 0
+    ? `<span class="badge ok">⚡ Lebih Cepat ${diff} detik!</span>`
+    : `<span class="badge info">Selisih ${Math.abs(Number(diff)).toFixed(2)} detik</span>`;
+
+  return `
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div style="font-weight:800;font-size:14px">📈 Grafik Progres Waktu: ${esc(valid[0].nama_atlet)} — ${esc(valid[0].nomor_lomba)}</div>
+      ${diffBadge}
+    </div>
+    <div style="overflow-x:auto">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block">
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="4"/>
+        <line x1="${padL}" y1="${padT + innerH / 2}" x2="${W - padR}" y2="${padT + innerH / 2}" stroke="#e2e8f0" stroke-dasharray="4"/>
+        <line x1="${padL}" y1="${padT + innerH}" x2="${W - padR}" y2="${padT + innerH}" stroke="#cbd5e1"/>
+        <text x="6" y="${padT + 4}" font-size="10" fill="#059669" font-weight="700">Tercepat</text>
+        <text x="6" y="${padT + innerH}" font-size="10" fill="#64748b">Awal</text>
+        <polyline fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>
+        ${points.map(p => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="white" stroke="var(--primary)" stroke-width="3"/>
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">${esc(p.label)}</text>
+          <text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#64748b">${esc(p.tgl)}</text>
+        `).join('')}
+      </svg>
+    </div>
+  `;
 }
 
 // ==========================================
@@ -1554,7 +1936,6 @@ function renderPublic(){
     btn.textContent = '⏳ Memverifikasi Akun...';
 
     try {
-      // Jika terhubung ke Google Apps Script, verifikasi langsung di server
       if(apiUrl){
         const res = await fetch(apiUrl, {
           method: 'POST',
@@ -1574,7 +1955,6 @@ function renderPublic(){
         }
       }
 
-      // Fallback mode lokal jika belum menggunakan Google Apps Script
       const user = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
       if(!user){
         errEl.textContent = 'Username atau kata sandi tidak sesuai.';
@@ -1586,7 +1966,6 @@ function renderPublic(){
       activeMenu = 'Beranda';
       renderShell();
     } catch(err) {
-      // Fallback otomatis jika jaringan ke server terputus saat login
       const localUser = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
       if(localUser){
         setActiveSession(localUser);
@@ -1864,7 +2243,7 @@ function renderShell(){
   } else if(currentUser.peran === 'Pelatih'){
     menus = ['Beranda','Profil Klub','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Jadwal & Lomba'];
   } else {
-    menus = ['Beranda','Profil Klub','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Iuran Bulanan','Jadwal & Lomba'];
+    menus = ['Beranda','Kartu Anggota','Profil Klub','Program Latihan','Materi Teknik','Evaluasi & Rekor','Absensi Kolam','Iuran Bulanan','Jadwal & Lomba'];
   }
 
   const roleIcon = currentUser.peran === 'Admin' ? '👑' : (currentUser.peran === 'Pelatih' ? '⏱️' : '🏊');
@@ -1903,8 +2282,9 @@ function renderShell(){
             ${menus.map(m => {
               let label = m;
               if(currentUser.peran === 'Atlet'){
-                if(m === 'Evaluasi & Rekor') label = 'Rekor Waktu Saya';
+                if(m === 'Evaluasi & Rekor') label = 'Rekor Waktu & Grafik';
                 if(m === 'Iuran Bulanan') label = 'Status Iuran Saya';
+                if(m === 'Kartu Anggota') label = 'Kartu & QR Saya';
               }
               const badgeHtml = (m === 'Pendaftaran Baru' && pendingRegCount > 0)
                 ? `<span class="nav-badge">${pendingRegCount}</span>` : '';
@@ -2000,7 +2380,7 @@ function renderPage(){
       <section class="welcome">
         <span class="pill">🏊‍♂️ PORTAL RESMI ${esc(clubName)}</span>
         <h1>Selamat Datang, ${esc(currentUser.nama)}!</h1>
-        <p>Pantau perkembangan teknik renang, catatan waktu terbaik (Personal Best), kehadiran kolam, dan administrasi klub.</p>
+        <p>Pantau perkembangan teknik renang, grafik catatan waktu terbaik (Personal Best), kartu QR anggota, dan administrasi klub.</p>
       </section>
 
       <div class="stats">
@@ -2022,7 +2402,7 @@ function renderPage(){
           <div class="staticon" style="background:#fffbeb">⏱️</div>
           <div>
             <strong>${isAtlet ? myRecords.length : (db.Evaluasi_Rekor || []).length} Catatan</strong>
-            <span>${isAtlet ? 'Rekor Waktu Saya' : 'Evaluasi & Rekor PB'}</span>
+            <span>${isAtlet ? 'Rekor Waktu Saya' : 'Evaluasi & Grafik PB'}</span>
           </div>
         </article>
         <article class="stat">
@@ -2036,31 +2416,42 @@ function renderPage(){
 
       <div class="section-title">Akses Cepat Menu Klub 🌊</div>
       <div class="features">
-        ${currentUser.peran === 'Admin' ? `
-          <button class="feature" data-goto="Pendaftaran Baru">
+        ${isAtlet ? `
+          <button class="feature" data-goto="Kartu Anggota">
             <div>
-              <span class="ico">📝</span>
-              <h3>Pendaftaran Baru & Berkas PDF</h3>
-              <p>Periksa formulir pendaftar online, buka berkas Akta/Pas Foto di Google Drive, dan unduh bukti PDF.</p>
+              <span class="ico">🪪</span>
+              <h3>Kartu Anggota & QR Code Saya</h3>
+              <p>Tunjukkan QR Code untuk absensi cepat di kolam atau unduh kartu anggota format PDF.</p>
             </div>
-            <span class="feature-badge">${pendingReg} Menunggu Verifikasi</span>
+            <span class="feature-badge">Unduh Kartu PDF</span>
+          </button>
+        ` : ''}
+
+        ${currentUser.peran === 'Admin' ? `
+          <button class="feature" data-goto="Anggota & Pelatih">
+            <div>
+              <span class="ico">🪪</span>
+              <h3>Kartu Anggota & QR Code Atlet</h3>
+              <p>Cetak dan unduh kartu anggota digital ber-QR Code untuk setiap perenang terdaftar.</p>
+            </div>
+            <span class="feature-badge">${totalAtlet} Kartu Atlet</span>
           </button>
         ` : ''}
 
         <button class="feature" data-goto="Evaluasi & Rekor">
           <div>
-            <span class="ico">⏱️</span>
-            <h3>${isAtlet ? 'Rekor Waktu & Evaluasi Saya' : 'Input Rekor Waktu & Evaluasi'}</h3>
-            <p>Catatan waktu nomor perlombaan (50m/100m), skor teknik gerakan, dan status kelulusan tingkat.</p>
+            <span class="ico">📈</span>
+            <h3>${isAtlet ? 'Rekor Waktu & Grafik Progres Saya' : 'Grafik Progres & Catatan Waktu'}</h3>
+            <p>Visualisasi perkembangan kecepatan renang (Personal Best), skor teknik, dan ekspor CSV.</p>
           </div>
           <span class="feature-badge">${(db.Evaluasi_Rekor || []).length} Data Rekor</span>
         </button>
 
         <button class="feature" data-goto="Absensi Kolam">
           <div>
-            <span class="ico">📋</span>
-            <h3>Absensi Cepat Kolam (Checklist)</h3>
-            <p>Catat kehadiran seluruh atlet dalam satu sesi secara massal beserta volume jarak latihan.</p>
+            <span class="ico">📷</span>
+            <h3>Absensi QR Code & Checklist Kolam</h3>
+            <p>Scan QR Code kartu atlet dari kamera atau tandai kehadiran seluruh atlet sekaligus.</p>
           </div>
           <span class="feature-badge">${(db.Absensi_Kolam || []).length} Jurnal Kehadiran</span>
         </button>
@@ -2068,10 +2459,10 @@ function renderPage(){
         <button class="feature" data-goto="Iuran Bulanan">
           <div>
             <span class="ico">💳</span>
-            <h3>${isAtlet ? 'Invoice & Status Iuran Saya' : 'Iuran Bulanan & Tagihan Massal'}</h3>
-            <p>Terbitkan tagihan bulanan untuk seluruh atlet dalam 1 klik dan unduh invoice PDF resmi.</p>
+            <h3>${isAtlet ? 'Invoice & Status Iuran Saya' : 'Iuran Bulanan, Tagihan Massal & CSV'}</h3>
+            <p>Terbitkan tagihan massal, unduh invoice PDF, dan ekspor rekap keuangan ke Excel.</p>
           </div>
-          <span class="feature-badge">Cetak Invoice PDF</span>
+          <span class="feature-badge">PDF & Ekspor Excel</span>
         </button>
       </div>
     `;
@@ -2084,6 +2475,48 @@ function renderPage(){
         renderShell();
       };
     });
+    return;
+  }
+
+  // KARTU ANGGOTA SAYA (KHUSUS ATLET)
+  if(activeMenu === 'Kartu Anggota'){
+    main.innerHTML = pageHead(
+      'Kartu Anggota Digital & QR Code 🪪',
+      'Gunakan kartu ini untuk pemindaian absensi di kolam atau unduh sebagai dokumen PDF.',
+      `<button class="btn primary" id="btnMyCardPdf">📥 Unduh Kartu PDF (.pdf)</button>
+       <button class="btn" id="btnMyCardPrint">🖨️ Cetak</button>`
+    ) + `
+      <section class="card" style="padding:28px">
+        ${buildAthleteCardHtml(currentUser)}
+      </section>
+    `;
+
+    const qrEl = main.querySelector('#athleteQrTarget');
+    if(qrEl) renderQrCodeInto(qrEl, qrEl.dataset.qrtext);
+
+    main.querySelector('#btnMyCardPrint').onclick = () => window.print();
+    main.querySelector('#btnMyCardPdf').onclick = async () => {
+      const btn = main.querySelector('#btnMyCardPdf');
+      const el = main.querySelector('#idCardPrintableArea');
+      const safeName = String(currentUser.nama || 'Atlet').replace(/[^a-zA-Z0-9]/g, '_');
+      if(typeof html2pdf === 'undefined'){ window.print(); return; }
+      btn.disabled = true;
+      btn.textContent = '⏳ Membuat PDF...';
+      try {
+        await html2pdf().set({
+          margin: [15, 15, 15, 15],
+          filename: `Kartu_Anggota_${safeName}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+          jsPDF: { unit: 'mm', format: 'a5', orientation: 'landscape' }
+        }).from(el).save();
+        toast('✅ Kartu Anggota PDF berhasil diunduh!');
+      } catch(e) { window.print(); }
+      finally {
+        btn.disabled = false;
+        btn.textContent = '📥 Unduh Kartu PDF (.pdf)';
+      }
+    };
     return;
   }
 
@@ -2210,13 +2643,22 @@ function renderPage(){
             <b>Username Login:</b> <code>${esc(baseUname)}</code><br>
             <b>Password Default:</b> <code>atlet123</code>
           </div>
-          <button type="button" class="btn primary" id="btnPrintAcceptedPdf" style="width:100%">📄 Unduh Bukti Pendaftaran Resmi (.pdf)</button>
+          <div class="row">
+            <button type="button" class="btn primary" id="btnPrintAcceptedPdf" style="flex:1">📄 Bukti Daftar (.pdf)</button>
+            <button type="button" class="btn teal" id="btnOpenNewCardPdf" style="flex:1">🪪 Kartu QR Atlet</button>
+          </div>
         `);
 
         if(document.querySelector('#btnPrintAcceptedPdf')){
           document.querySelector('#btnPrintAcceptedPdf').onclick = () => {
             document.querySelectorAll('[data-close]').forEach(btn => btn.click());
             openRegistrationPdfModal(r, false);
+          };
+        }
+        if(document.querySelector('#btnOpenNewCardPdf')){
+          document.querySelector('#btnOpenNewCardPdf').onclick = () => {
+            document.querySelectorAll('[data-close]').forEach(btn => btn.click());
+            openAthleteCardModal(newUser);
           };
         }
       };
@@ -2236,14 +2678,15 @@ function renderPage(){
     return;
   }
 
-  // 3. ABSENSI KOLAM (+ CHECKLIST MASSAL CEPAT PER SESI)
+  // 3. ABSENSI KOLAM (+ SCAN QR & CHECKLIST MASSAL)
   if(activeMenu === 'Absensi Kolam'){
     const rawList = isAtlet ? (db.Absensi_Kolam || []).filter(a => a.nama_atlet === currentUser.nama) : (db.Absensi_Kolam || []);
     const list = rawList.filter(a => !searchQuery || String(a.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()));
 
     const addBtn = isCoachOrAdmin ? `
-      <button class="btn teal" id="btnBulkAbs">✅ Absensi Cepat (Checklist Semua Atlet)</button>
-      <button class="btn primary" id="btnAddAbs">＋ Catat 1 Atlet</button>
+      <button class="btn primary" id="btnScanQrAbs">📷 Scan QR Kartu</button>
+      <button class="btn teal" id="btnBulkAbs">✅ Checklist Massal</button>
+      <button class="btn" id="btnAddAbs">＋ 1 Atlet</button>
     ` : '';
 
     const rows = list.map(a => `
@@ -2257,7 +2700,7 @@ function renderPage(){
       </tr>
     `);
 
-    main.innerHTML = pageHead('Jurnal Kehadiran Latihan Kolam 📋', 'Rekap absensi atlet per sesi latihan.', addBtn) + `
+    main.innerHTML = pageHead('Jurnal Kehadiran Latihan Kolam 📋', 'Scan QR Code kartu anggota atau tandai kehadiran per sesi latihan.', addBtn) + `
       <section class="card">
         ${!isAtlet ? `
           <div class="filter-bar">
@@ -2272,7 +2715,10 @@ function renderPage(){
       document.querySelector('#inpSearchAbs').oninput = e => { searchQuery = e.target.value; renderPage(); };
     }
 
-    // Modal Absensi Massal (Checklist Cepat)
+    if(document.querySelector('#btnScanQrAbs')){
+      document.querySelector('#btnScanQrAbs').onclick = () => openQrAttendanceModal();
+    }
+
     if(document.querySelector('#btnBulkAbs')){
       document.querySelector('#btnBulkAbs').onclick = () => {
         const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
@@ -2379,7 +2825,7 @@ function renderPage(){
     return;
   }
 
-  // 4. IURAN BULANAN (+ GENERATE TAGIHAN MASSAL & FILTER)
+  // 4. IURAN BULANAN (+ TAGIHAN MASSAL, INVOICE PDF & EKSPOR EXCEL CSV)
   if(activeMenu === 'Iuran Bulanan'){
     const rawList = isAtlet
       ? (db.Iuran_Bulanan || []).filter(i => String(i.id_atlet) === String(currentUser.id) || i.nama_atlet === currentUser.nama)
@@ -2395,8 +2841,9 @@ function renderPage(){
 
     const isAdmin = currentUser.peran === 'Admin';
     const addBtn = isAdmin ? `
-      <button class="btn teal" id="btnBulkSpp">⚡ Terbitkan Tagihan Massal</button>
-      <button class="btn primary" id="btnAddSpp">＋ Tagihan 1 Atlet</button>
+      <button class="btn" id="btnExportSppCsv">📊 Ekspor Excel (.csv)</button>
+      <button class="btn teal" id="btnBulkSpp">⚡ Tagihan Massal</button>
+      <button class="btn primary" id="btnAddSpp">＋ 1 Atlet</button>
     ` : '';
 
     const rows = list.map(i => {
@@ -2421,7 +2868,7 @@ function renderPage(){
 
     main.innerHTML = pageHead(
       isAtlet ? 'Invoice & Status Iuran Bulanan Saya 💳' : 'Administrasi Iuran Bulanan & Invoice PDF 💳',
-      'Terbitkan tagihan bulanan secara massal atau per atlet, lalu unduh invoice PDF resmi.',
+      'Terbitkan tagihan bulanan secara massal, unduh invoice PDF, atau ekspor laporan ke Excel.',
       addBtn
     ) + `
       <section class="card">
@@ -2440,6 +2887,14 @@ function renderPage(){
     document.querySelector('#inpSearchSpp').oninput = e => { searchQuery = e.target.value; renderPage(); };
     document.querySelector('#selStatusSpp').onchange = e => { statusFilter = e.target.value; renderPage(); };
 
+    if(document.querySelector('#btnExportSppCsv')){
+      document.querySelector('#btnExportSppCsv').onclick = () => {
+        const csvRows = list.map((x, i) => [i + 1, x.nama_atlet, x.bulan, x.nominal, x.status_bayar, x.tanggal_bayar, x.metode]);
+        exportToCsv(`Laporan_Iuran_Cipta_Tirta_${new Date().toISOString().split('T')[0]}.csv`,
+          ['No', 'Nama Atlet', 'Periode Bulan', 'Nominal (Rp)', 'Status Pembayaran', 'Tanggal Bayar', 'Metode'], csvRows);
+      };
+    }
+
     main.querySelectorAll('[data-invoice]').forEach(b => {
       b.onclick = () => {
         const item = rawList.find(x => String(x.id) === b.dataset.invoice);
@@ -2447,7 +2902,6 @@ function renderPage(){
       };
     });
 
-    // Generate Tagihan Massal
     if(document.querySelector('#btnBulkSpp')){
       document.querySelector('#btnBulkSpp').onclick = () => {
         const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
@@ -2457,7 +2911,7 @@ function renderPage(){
         dialog('⚡ Terbitkan Tagihan Iuran Massal', `
           <form id="formBulkSpp">
             <div class="notice" style="margin-top:0;font-size:13px">
-              Sistem akan otomatis membuat tagihan untuk seluruh <b>${athletes.length} atlet aktif</b> (atlet yang sudah memiliki tagihan pada periode tersebut akan dilewati otomatis agar tidak ganda).
+              Sistem akan otomatis membuat tagihan untuk seluruh <b>${athletes.length} atlet aktif</b> (atlet yang sudah memiliki tagihan pada periode tersebut akan dilewati otomatis).
             </div>
             <div class="grid2">
               <div class="field"><label>Periode Bulan Tagihan</label><input name="bulan" required value="${esc(bulanSekarang)}"></div>
@@ -2575,7 +3029,7 @@ function renderPage(){
     return;
   }
 
-  // 5. ANGGOTA & PELATIH (+ PENCARIAN CEPAT)
+  // 5. ANGGOTA & PELATIH (+ KARTU QR CODE PDF & PENCARIAN)
   if(activeMenu === 'Anggota & Pelatih'){
     const rawList = db.Pengguna || [];
     const list = rawList.filter(u =>
@@ -2591,20 +3045,32 @@ function renderPage(){
         <td><span class="badge ${u.peran === 'Admin' ? 'warn' : (u.peran === 'Pelatih' ? 'info' : 'ok')}">${esc(u.peran)}</span></td>
         <td>${esc(u.kelompok_umur || '-')}</td>
         <td>${esc(u.no_hp || '-')}</td>
-        <td>${u.id !== 'u-admin' ? `<button class="btn small danger" data-delusr="${esc(u.id)}">Hapus</button>` : '<small style="color:var(--muted)">Utama</small>'}</td>
+        <td>
+          <div class="row">
+            ${u.peran === 'Atlet' ? `<button class="btn small teal" data-idcard="${esc(u.id)}">🪪 Kartu QR</button>` : ''}
+            ${u.id !== 'u-admin' ? `<button class="btn small danger" data-delusr="${esc(u.id)}">Hapus</button>` : '<small style="color:var(--muted)">Utama</small>'}
+          </div>
+        </td>
       </tr>
     `);
 
-    main.innerHTML = pageHead('Data Atlet, Pelatih & Admin 👥', 'Kelola daftar anggota perenang dan akses login.', `<button class="btn primary" id="btnAddUsr">＋ Tambah Anggota</button>`) + `
+    main.innerHTML = pageHead('Data Atlet, Pelatih & Kartu QR 👥', 'Kelola daftar anggota perenang, cetak kartu QR Code, dan akses login.', `<button class="btn primary" id="btnAddUsr">＋ Tambah Anggota</button>`) + `
       <section class="card">
         <div class="filter-bar">
           <input id="inpSearchUsr" value="${esc(searchQuery)}" placeholder="🔍 Cari nama anggota atau Kelompok Umur...">
         </div>
-        ${renderTable(['Nama Lengkap', 'Username', 'Peran', 'Kelompok Umur', 'No. HP / WA', 'Aksi'], rows)}
+        ${renderTable(['Nama Lengkap', 'Username', 'Peran', 'Kelompok Umur', 'No. HP / WA', 'Kartu & Aksi'], rows)}
       </section>
     `;
 
     document.querySelector('#inpSearchUsr').oninput = e => { searchQuery = e.target.value; renderPage(); };
+
+    main.querySelectorAll('[data-idcard]').forEach(b => {
+      b.onclick = () => {
+        const u = rawList.find(x => String(x.id) === b.dataset.idcard);
+        if(u) openAthleteCardModal(u);
+      };
+    });
 
     document.querySelector('#btnAddUsr').onclick = () => {
       dialog('Tambah Anggota / Pelatih', `
@@ -2647,7 +3113,153 @@ function renderPage(){
     return;
   }
 
-  // 6. PUSAT PENGATURAN SELURUH APLIKASI (ADMIN)
+  // 6. EVALUASI & REKOR (+ GRAFIK PROGRES PB & EKSPOR EXCEL CSV)
+  if(activeMenu === 'Evaluasi & Rekor'){
+    const rawList = isAtlet
+      ? (db.Evaluasi_Rekor || []).filter(r => String(r.id_atlet) === String(currentUser.id) || r.nama_atlet === currentUser.nama)
+      : (db.Evaluasi_Rekor || []);
+
+    const uniqueAthletes = [...new Set(rawList.map(r => r.nama_atlet))];
+    if(!chartAthleteFilter || !uniqueAthletes.includes(chartAthleteFilter)){
+      chartAthleteFilter = uniqueAthletes[0] || '';
+    }
+
+    const eventsForAthlete = [...new Set(rawList.filter(r => r.nama_atlet === chartAthleteFilter).map(r => r.nomor_lomba))];
+    if(!chartEventFilter || !eventsForAthlete.includes(chartEventFilter)){
+      chartEventFilter = eventsForAthlete[0] || '';
+    }
+
+    const chartRecords = rawList.filter(r => r.nama_atlet === chartAthleteFilter && r.nomor_lomba === chartEventFilter);
+
+    const list = rawList.filter(r =>
+      !searchQuery ||
+      String(r.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(r.nomor_lomba).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const addBtn = isCoachOrAdmin
+      ? `<button class="btn" id="btnExportRekorCsv">📊 Ekspor Excel (.csv)</button>
+         <button class="btn primary" id="btnAddRekor">＋ Input Catatan Waktu</button>`
+      : '';
+
+    const rows = list.map(r => `
+      <tr>
+        <td><b>${esc(r.nama_atlet)}</b><div style="font-size:11.5px;color:var(--muted)">📅 ${fmtDate(r.tanggal)}</div></td>
+        <td><b>${esc(r.nomor_lomba)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(r.program)}</div></td>
+        <td><span class="pb-time">⏱️ ${esc(r.catatan_waktu)}</span></td>
+        <td>
+          <div><b>Skor: ${esc(r.skor_teknik)}/100</b> <span class="stars">${starStr(r.bintang)}</span></div>
+          <span class="badge ${r.status_tingkat === 'Lulus Tingkat' || r.status_tingkat === 'Siap Lomba' ? 'ok' : 'info'}">${esc(r.status_tingkat)}</span>
+        </td>
+        <td style="max-width:230px;font-size:12.5px">"${esc(r.catatan_pelatih)}"</td>
+        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delrekor="${esc(r.id)}">Hapus</button></td>` : ''}
+      </tr>
+    `);
+
+    main.innerHTML = pageHead(isAtlet ? 'Rekor Waktu & Grafik Progres Saya ⏱️' : 'Evaluasi Teknik & Grafik Rekor Atlet ⏱️', 'Visualisasi penurunan waktu tempuh (Personal Best) dan penilaian teknik.', addBtn) + `
+      <section class="card">
+        <div class="chart-box">
+          <div class="row" style="margin-bottom:12px">
+            ${!isAtlet && uniqueAthletes.length ? `
+              <select id="selChartAthlete" style="max-width:230px">
+                ${uniqueAthletes.map(nm => `<option value="${esc(nm)}" ${nm === chartAthleteFilter ? 'selected' : ''}>🏊 ${esc(nm)}</option>`).join('')}
+              </select>
+            ` : ''}
+            ${eventsForAthlete.length ? `
+              <select id="selChartEvent" style="max-width:230px">
+                ${eventsForAthlete.map(ev => `<option value="${esc(ev)}" ${ev === chartEventFilter ? 'selected' : ''}>⏱️ ${esc(ev)}</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+          ${buildProgressChartHtml(chartRecords)}
+        </div>
+
+        <div class="filter-bar">
+          <input id="inpSearchRekor" value="${esc(searchQuery)}" placeholder="🔍 Cari nama atlet atau nomor lomba (misal: 50m)...">
+        </div>
+        ${renderTable(['Atlet & Tanggal', 'Nomor Lomba', 'Catatan Waktu', 'Teknik & Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}
+      </section>
+    `;
+
+    if(document.querySelector('#selChartAthlete')){
+      document.querySelector('#selChartAthlete').onchange = e => {
+        chartAthleteFilter = e.target.value;
+        chartEventFilter = '';
+        renderPage();
+      };
+    }
+    if(document.querySelector('#selChartEvent')){
+      document.querySelector('#selChartEvent').onchange = e => {
+        chartEventFilter = e.target.value;
+        renderPage();
+      };
+    }
+    document.querySelector('#inpSearchRekor').oninput = e => { searchQuery = e.target.value; renderPage(); };
+
+    if(document.querySelector('#btnExportRekorCsv')){
+      document.querySelector('#btnExportRekorCsv').onclick = () => {
+        const csvRows = list.map((x, i) => [i + 1, x.tanggal, x.nama_atlet, x.program, x.nomor_lomba, x.catatan_waktu, x.skor_teknik, x.status_tingkat, x.catatan_pelatih]);
+        exportToCsv(`Rekor_Waktu_Cipta_Tirta_${new Date().toISOString().split('T')[0]}.csv`,
+          ['No', 'Tanggal', 'Nama Atlet', 'Program', 'Nomor Lomba', 'Catatan Waktu', 'Skor Teknik', 'Status Tingkat', 'Catatan Pelatih'], csvRows);
+      };
+    }
+
+    if(document.querySelector('#btnAddRekor')){
+      document.querySelector('#btnAddRekor').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        dialog('Input Catatan Waktu & Evaluasi', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Program</label><select name="program">${(db.Program_Latihan || []).map(p => `<option value="${esc(p.nama_program)}">${esc(p.nama_program)}</option>`).join('')}</select></div>
+              <div class="field"><label>Nomor Lomba</label><input name="nomor_lomba" required placeholder="Contoh: 50m Gaya Bebas"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Catatan Waktu (MM:SS.ms)</label><input name="catatan_waktu" required placeholder="Contoh: 00:33.85"></div>
+              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Skor Teknik (0-100)</label><input name="skor_teknik" type="number" min="0" max="100" value="90" required></div>
+              <div class="field"><label>Bintang (1-5)</label><select name="bintang"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select></div>
+            </div>
+            <div class="field"><label>Status Tingkat</label><select name="status_tingkat"><option value="Lulus Tingkat">🏅 Lulus Tingkat</option><option value="Siap Lomba">🏆 Siap Lomba</option><option value="Dalam Pembinaan">🌊 Dalam Pembinaan</option></select></div>
+            <div class="field"><label>Catatan Pelatih</label><textarea name="catatan_pelatih" required></textarea></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Rekor</button>
+          </form>
+        `, async (fd, modal) => {
+          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
+          const row = {
+            id: 'ev-' + Date.now(), id_atlet: idAtlet, nama_atlet: namaAtlet,
+            program: fd.get('program'), nomor_lomba: fd.get('nomor_lomba'), catatan_waktu: fd.get('catatan_waktu'),
+            skor_teknik: Number(fd.get('skor_teknik')), bintang: Number(fd.get('bintang')),
+            status_tingkat: fd.get('status_tingkat'), catatan_pelatih: fd.get('catatan_pelatih'), tanggal: fd.get('tanggal')
+          };
+          db.Evaluasi_Rekor.unshift(row);
+          chartAthleteFilter = namaAtlet;
+          chartEventFilter = row.nomor_lomba;
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-delrekor]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus catatan rekor ini?')){
+          const id = b.dataset.delrekor;
+          db.Evaluasi_Rekor = db.Evaluasi_Rekor.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 7. PUSAT PENGATURAN SELURUH APLIKASI (ADMIN)
   if(activeMenu === 'Pengaturan'){
     const curLogo = getSetting('logo_klub', '');
     const curPrimary = getSetting('tema_warna', '#0284c7');
@@ -2957,7 +3569,7 @@ function renderPage(){
     return;
   }
 
-  // 7. PROFIL KLUB
+  // 8. PROFIL KLUB
   if(activeMenu === 'Profil Klub'){
     main.innerHTML = pageHead('Profil Klub Renang 🏊', 'Identitas resmi dan fasilitas pembinaan atlet.') + `
       <section class="card">
@@ -2993,7 +3605,7 @@ function renderPage(){
     return;
   }
 
-  // 8. PROGRAM LATIHAN
+  // 9. PROGRAM LATIHAN
   if(activeMenu === 'Program Latihan'){
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddProg">＋ Tambah Program</button>` : '';
     main.innerHTML = pageHead('Program & Kelas Renang 🌊', 'Jenjang pembinaan teknik renang dari dasar hingga tim prestasi.', addBtn) + `
@@ -3064,7 +3676,7 @@ function renderPage(){
     return;
   }
 
-  // 9. MATERI TEKNIK
+  // 10. MATERI TEKNIK
   if(activeMenu === 'Materi Teknik'){
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddMat">＋ Tambah Materi Teknik</button>` : '';
     const rows = (db.Materi_Teknik || []).map(m => {
@@ -3145,96 +3757,6 @@ function renderPage(){
           saveLocal();
           renderShell();
           await pushToCloud({ sheet: 'Materi_Teknik', action: 'delete', id });
-        }
-      };
-    });
-    return;
-  }
-
-  // 10. EVALUASI & REKOR
-  if(activeMenu === 'Evaluasi & Rekor'){
-    const rawList = isAtlet
-      ? (db.Evaluasi_Rekor || []).filter(r => String(r.id_atlet) === String(currentUser.id) || r.nama_atlet === currentUser.nama)
-      : (db.Evaluasi_Rekor || []);
-    const list = rawList.filter(r =>
-      !searchQuery ||
-      String(r.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()) ||
-      String(r.nomor_lomba).toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddRekor">＋ Input Catatan Waktu & Evaluasi</button>` : '';
-
-    const rows = list.map(r => `
-      <tr>
-        <td><b>${esc(r.nama_atlet)}</b><div style="font-size:11.5px;color:var(--muted)">📅 ${fmtDate(r.tanggal)}</div></td>
-        <td><b>${esc(r.nomor_lomba)}</b><div style="font-size:11.5px;color:var(--muted)">${esc(r.program)}</div></td>
-        <td><span class="pb-time">⏱️ ${esc(r.catatan_waktu)}</span></td>
-        <td>
-          <div><b>Skor: ${esc(r.skor_teknik)}/100</b> <span class="stars">${starStr(r.bintang)}</span></div>
-          <span class="badge ${r.status_tingkat === 'Lulus Tingkat' || r.status_tingkat === 'Siap Lomba' ? 'ok' : 'info'}">${esc(r.status_tingkat)}</span>
-        </td>
-        <td style="max-width:230px;font-size:12.5px">"${esc(r.catatan_pelatih)}"</td>
-        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delrekor="${esc(r.id)}">Hapus</button></td>` : ''}
-      </tr>
-    `);
-
-    main.innerHTML = pageHead(isAtlet ? 'Rekor Waktu (Personal Best) Saya ⏱️' : 'Evaluasi Teknik & Catatan Waktu Atlet ⏱️', 'Pencatatan waktu tempuh resmi dan penilaian teknik gerakan.', addBtn) + `
-      <section class="card">
-        <div class="filter-bar">
-          <input id="inpSearchRekor" value="${esc(searchQuery)}" placeholder="🔍 Cari nama atlet atau nomor lomba (misal: 50m)...">
-        </div>
-        ${renderTable(['Atlet & Tanggal', 'Nomor Lomba', 'Catatan Waktu', 'Teknik & Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}
-      </section>
-    `;
-
-    document.querySelector('#inpSearchRekor').oninput = e => { searchQuery = e.target.value; renderPage(); };
-
-    if(document.querySelector('#btnAddRekor')){
-      document.querySelector('#btnAddRekor').onclick = () => {
-        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
-        dialog('Input Catatan Waktu & Evaluasi', `
-          <form>
-            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
-            <div class="grid2">
-              <div class="field"><label>Program</label><select name="program">${(db.Program_Latihan || []).map(p => `<option value="${esc(p.nama_program)}">${esc(p.nama_program)}</option>`).join('')}</select></div>
-              <div class="field"><label>Nomor Lomba</label><input name="nomor_lomba" required placeholder="Contoh: 50m Gaya Bebas"></div>
-            </div>
-            <div class="grid2">
-              <div class="field"><label>Catatan Waktu</label><input name="catatan_waktu" required placeholder="Contoh: 00:33.85"></div>
-              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
-            </div>
-            <div class="grid2">
-              <div class="field"><label>Skor Teknik (0-100)</label><input name="skor_teknik" type="number" min="0" max="100" value="90" required></div>
-              <div class="field"><label>Bintang (1-5)</label><select name="bintang"><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select></div>
-            </div>
-            <div class="field"><label>Status Tingkat</label><select name="status_tingkat"><option value="Lulus Tingkat">🏅 Lulus Tingkat</option><option value="Siap Lomba">🏆 Siap Lomba</option><option value="Dalam Pembinaan">🌊 Dalam Pembinaan</option></select></div>
-            <div class="field"><label>Catatan Pelatih</label><textarea name="catatan_pelatih" required></textarea></div>
-            <button class="btn primary" style="width:100%">💾 Simpan Rekor</button>
-          </form>
-        `, async (fd, modal) => {
-          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
-          const row = {
-            id: 'ev-' + Date.now(), id_atlet: idAtlet, nama_atlet: namaAtlet,
-            program: fd.get('program'), nomor_lomba: fd.get('nomor_lomba'), catatan_waktu: fd.get('catatan_waktu'),
-            skor_teknik: Number(fd.get('skor_teknik')), bintang: Number(fd.get('bintang')),
-            status_tingkat: fd.get('status_tingkat'), catatan_pelatih: fd.get('catatan_pelatih'), tanggal: fd.get('tanggal')
-          };
-          db.Evaluasi_Rekor.unshift(row);
-          saveLocal();
-          modal.remove();
-          renderShell();
-          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'add', row });
-        });
-      };
-    }
-
-    main.querySelectorAll('[data-delrekor]').forEach(b => {
-      b.onclick = async () => {
-        if(confirm('Hapus catatan rekor ini?')){
-          const id = b.dataset.delrekor;
-          db.Evaluasi_Rekor = db.Evaluasi_Rekor.filter(x => String(x.id) !== id);
-          saveLocal();
-          renderShell();
-          await pushToCloud({ sheet: 'Evaluasi_Rekor', action: 'delete', id });
         }
       };
     });
