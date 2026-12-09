@@ -186,10 +186,23 @@ main{padding:clamp(18px,3vw,34px);min-width:0}
   color:#ffffff;
 }
 
-/* Header & Controls */
+/* Header & Filter Toolbar */
 .pagehead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 18px;flex-wrap:wrap}
 .pagehead h1{margin:0;font-size:26px;font-weight:800;color:var(--ink)}
 .pagehead p{margin:3px 0 0;color:var(--muted);font-weight:500}
+.filter-bar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:14px;
+  padding:12px;
+  background:#f8fafc;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.filter-bar input{max-width:290px}
+.filter-bar select{max-width:210px}
 
 /* Stats */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}
@@ -583,8 +596,9 @@ textarea{min-height:80px;resize:vertical}
 (()=>{
 'use strict';
 
-const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v3';
+const LOCAL_KEY = 'cipta-tirta-swimming-school-db-v4';
 const URL_KEY = 'cipta-tirta-gas-api-url';
+const SESSION_KEY = 'cipta-tirta-active-session';
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
 // ==========================================
@@ -598,6 +612,11 @@ let currentUser = null;
 let activeMenu = 'Beranda';
 let settingsTab = 'umum';
 let publicView = 'login';
+
+// State Filter & Pencarian
+let searchQuery = '';
+let statusFilter = 'Semua';
+
 const root = document.querySelector('#root');
 
 const THEME_PRESETS = [
@@ -704,6 +723,11 @@ try {
   db = structuredClone(seedData);
 }
 
+try {
+  const savedSession = sessionStorage.getItem(SESSION_KEY);
+  if(savedSession) currentUser = JSON.parse(savedSession);
+} catch(e) {}
+
 const menuIcons = {
   'Beranda': '🏠',
   'Pendaftaran Baru': '📝',
@@ -720,6 +744,12 @@ const menuIcons = {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const saveLocal = () => localStorage.setItem(LOCAL_KEY, JSON.stringify(db));
+
+function setActiveSession(user){
+  currentUser = user;
+  if(user) sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
+  else sessionStorage.removeItem(SESSION_KEY);
+}
 
 function toast(msg){
   const el = document.createElement('div');
@@ -773,9 +803,6 @@ function terbilang(nilai){
   return conv(angka).replace(/\s+/g, ' ').trim() + ' Rupiah';
 }
 
-// ==========================================
-// TERAPKAN TEMA WARNA, LOGO & BACKGROUND
-// ==========================================
 function applyAppearance(){
   const primary = getSetting('tema_warna', '#0284c7');
   const secondary = getSetting('tema_sekunder', '#0d9488');
@@ -838,7 +865,6 @@ function compressImageFile(file, maxW, maxH, mimeType = 'image/png', quality = 0
   });
 }
 
-// Baca file (JPG/PNG/PDF s/d 10MB) menjadi Base64 murni
 function readFileAsBase64(file){
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -852,7 +878,6 @@ function readFileAsBase64(file){
   });
 }
 
-// Unggah berkas pendaftaran ke Google Drive via Apps Script
 async function uploadRegistrationDocument(file, prefixName){
   if(!file) return { name: '', url: '' };
   const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
@@ -868,7 +893,6 @@ async function uploadRegistrationDocument(file, prefixName){
   const cleanFileName = `${prefixName}_${Date.now()}.${ext}`;
 
   if(!apiUrl){
-    // Fallback mode lokal jika belum terhubung ke Google Apps Script
     return {
       name: file.name,
       url: file.size <= 350000 ? dataUrl : 'Tersimpan Lokal (Hubungkan Google Sheets untuk Drive Cloud)'
@@ -943,7 +967,7 @@ async function syncFromCloud(silent = false){
     }
   } catch(err) {
     isOnlineConnected = false;
-    if(!silent) toast('⚠️ Gagal terhubung ke Google Sheets, memakai data lokal.');
+    if(!silent) toast('⚠️ Sinyal lemah / gagal terhubung ke Sheets, memakai data lokal.');
   }
   return false;
 }
@@ -975,7 +999,6 @@ async function saveSettingBoth(kunci, nilai){
   await pushToCloud({ sheet: 'Pengaturan', action: 'upsert_setting', kunci, nilai });
 }
 
-// Helper Modal
 function dialog(title, bodyHtml, onSubmit, width = '560px', onCloseCallback = null){
   const o = document.createElement('div');
   o.style = 'position:fixed;inset:0;background:rgba(15,23,42,0.62);display:grid;place-items:center;padding:16px;z-index:999;backdrop-filter:blur(4px)';
@@ -1006,7 +1029,7 @@ function dialog(title, bodyHtml, onSubmit, width = '560px', onCloseCallback = nu
 }
 
 // ==========================================
-// MODAL BUKTI FORMULIR PENDAFTARAN & PDF GENERATOR
+// MODAL BUKTI FORMULIR PENDAFTARAN & PDF
 // ==========================================
 function openRegistrationPdfModal(regItem, isPublicSubmit = false){
   const clubName = getSetting('nama_klub', 'CIPTA TIRTA SWIMMING SCHOOL');
@@ -1174,7 +1197,6 @@ function openRegistrationPdfModal(regItem, isPublicSubmit = false){
     const fileName = `Formulir_Pendaftaran_${safeName}_${safeReg}.pdf`;
 
     if(typeof html2pdf === 'undefined'){
-      toast('Membuka dialog simpan PDF browser...');
       window.print();
       return;
     }
@@ -1191,9 +1213,8 @@ function openRegistrationPdfModal(regItem, isPublicSubmit = false){
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
       await html2pdf().set(opt).from(element).save();
-      toast(`✅ File ${fileName} berhasil diunduh! Siap diteruskan ke WA.`);
+      toast(`✅ File ${fileName} berhasil diunduh!`);
     } catch(err) {
-      toast('Menggunakan mode cetak PDF browser...');
       window.print();
     } finally {
       btn.disabled = false;
@@ -1364,7 +1385,6 @@ function openInvoiceModal(invItem){
     const fileName = `Invoice_${safeName}_${safeBulan}.pdf`;
 
     if(typeof html2pdf === 'undefined'){
-      toast('Membuka dialog simpan PDF browser...');
       window.print();
       return;
     }
@@ -1381,9 +1401,8 @@ function openInvoiceModal(invItem){
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
       await html2pdf().set(opt).from(element).save();
-      toast(`✅ File ${fileName} berhasil diunduh! Siap dikirim ke WA.`);
+      toast(`✅ File ${fileName} berhasil diunduh!`);
     } catch(err) {
-      toast('Menggunakan mode cetak PDF browser...');
       window.print();
     } finally {
       btn.disabled = false;
@@ -1437,7 +1456,7 @@ function openApiConfigModal(onConnected = null){
 }
 
 // ==========================================
-// HALAMAN PUBLIK: LOGIN & FORM PENDAFTARAN ONLINE
+// HALAMAN PUBLIK: LOGIN (SERVER-SIDE AUTH) & PENDAFTARAN
 // ==========================================
 function renderPublic(){
   applyAppearance();
@@ -1490,7 +1509,7 @@ function renderPublic(){
             <input name="password" type="password" required placeholder="Masukkan kata sandi">
           </div>
           <div class="err" id="loginErr"></div>
-          <button class="btn primary">Masuk ke Sistem 🚀</button>
+          <button type="submit" id="btnLoginSubmit" class="btn primary">Masuk ke Sistem 🚀</button>
 
           <div class="reg-cta">
             <p>${statusBuka ? 'Ingin bergabung menjadi siswa / atlet baru?' : 'Pendaftaran online sedang ditutup sementara.'}</p>
@@ -1522,19 +1541,64 @@ function renderPublic(){
     };
   }
 
-  document.querySelector('#loginForm').onsubmit = e => {
+  document.querySelector('#loginForm').onsubmit = async e => {
     e.preventDefault();
+    const btn = document.querySelector('#btnLoginSubmit');
+    const errEl = document.querySelector('#loginErr');
     const fd = new FormData(e.currentTarget);
     const uname = fd.get('username').trim();
     const pass = String(fd.get('password'));
-    const user = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
-    if(!user){
-      document.querySelector('#loginErr').textContent = 'Username atau kata sandi tidak sesuai.';
-      return;
+
+    errEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = '⏳ Memverifikasi Akun...';
+
+    try {
+      // Jika terhubung ke Google Apps Script, verifikasi langsung di server
+      if(apiUrl){
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', username: uname, password: pass })
+        });
+        const json = await res.json();
+        if(json.status === 'success' && json.user){
+          isOnlineConnected = true;
+          setActiveSession(json.user);
+          activeMenu = 'Beranda';
+          renderShell();
+          return;
+        } else {
+          errEl.textContent = json.message || 'Username atau kata sandi tidak sesuai.';
+          return;
+        }
+      }
+
+      // Fallback mode lokal jika belum menggunakan Google Apps Script
+      const user = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
+      if(!user){
+        errEl.textContent = 'Username atau kata sandi tidak sesuai.';
+        return;
+      }
+      const safeUser = { ...user };
+      delete safeUser.password;
+      setActiveSession(safeUser);
+      activeMenu = 'Beranda';
+      renderShell();
+    } catch(err) {
+      // Fallback otomatis jika jaringan ke server terputus saat login
+      const localUser = (db.Pengguna || []).find(u => String(u.username).trim() === uname && String(u.password) === pass);
+      if(localUser){
+        setActiveSession(localUser);
+        activeMenu = 'Beranda';
+        renderShell();
+      } else {
+        errEl.textContent = 'Gagal terhubung ke server. Periksa koneksi internet Anda.';
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Masuk ke Sistem 🚀';
     }
-    currentUser = user;
-    activeMenu = 'Beranda';
-    renderShell();
   };
 }
 
@@ -1704,7 +1768,7 @@ function renderRegistrationForm(){
         return;
       }
       if(f.size > MAX_UPLOAD_BYTES){
-        alert(`Ukuran file (${fmtBytes(f.size)}) melebihi batas maksimal 10 MB! Silakan perkecil ukuran file.`);
+        alert(`Ukuran file (${fmtBytes(f.size)}) melebihi batas maksimal 10 MB!`);
         inp.value = '';
         return;
       }
@@ -1863,7 +1927,7 @@ function renderShell(){
   `;
 
   document.querySelector('#btnLogout').onclick = () => {
-    currentUser = null;
+    setActiveSession(null);
     publicView = 'login';
     renderPublic();
   };
@@ -1878,6 +1942,8 @@ function renderShell(){
   document.querySelectorAll('[data-nav]').forEach(b => {
     b.onclick = () => {
       activeMenu = b.dataset.nav;
+      searchQuery = '';
+      statusFilter = 'Semua';
       renderShell();
     };
   });
@@ -1892,14 +1958,14 @@ function pageHead(title, sub, actionHtml = ''){
         <h1>${title}</h1>
         <p>${sub}</p>
       </div>
-      <div>${actionHtml}</div>
+      <div class="row">${actionHtml}</div>
     </div>
   `;
 }
 
 function renderTable(headers, rowsHtml){
   if(!rowsHtml || !rowsHtml.length){
-    return `<div class="empty">🌊 Belum ada data tercatat di menu ini.</div>`;
+    return `<div class="empty">🌊 Belum ada data yang sesuai filter di menu ini.</div>`;
   }
   return `
     <div class="tablewrap">
@@ -1993,8 +2059,8 @@ function renderPage(){
         <button class="feature" data-goto="Absensi Kolam">
           <div>
             <span class="ico">📋</span>
-            <h3>Absensi Latihan Kolam</h3>
-            <p>Rekap kehadiran sesi latihan pagi & sore beserta catatan volume jarak renang atlet.</p>
+            <h3>Absensi Cepat Kolam (Checklist)</h3>
+            <p>Catat kehadiran seluruh atlet dalam satu sesi secara massal beserta volume jarak latihan.</p>
           </div>
           <span class="feature-badge">${(db.Absensi_Kolam || []).length} Jurnal Kehadiran</span>
         </button>
@@ -2002,8 +2068,8 @@ function renderPage(){
         <button class="feature" data-goto="Iuran Bulanan">
           <div>
             <span class="ico">💳</span>
-            <h3>${isAtlet ? 'Invoice & Status Iuran Saya' : 'Iuran Bulanan & Invoice PDF'}</h3>
-            <p>Kelola pembayaran SPP bulanan dan cetak/unduh invoice resmi format PDF untuk dikirim ke WA.</p>
+            <h3>${isAtlet ? 'Invoice & Status Iuran Saya' : 'Iuran Bulanan & Tagihan Massal'}</h3>
+            <p>Terbitkan tagihan bulanan untuk seluruh atlet dalam 1 klik dan unduh invoice PDF resmi.</p>
           </div>
           <span class="feature-badge">Cetak Invoice PDF</span>
         </button>
@@ -2013,15 +2079,25 @@ function renderPage(){
     main.querySelectorAll('[data-goto]').forEach(b => {
       b.onclick = () => {
         activeMenu = b.dataset.goto;
+        searchQuery = '';
+        statusFilter = 'Semua';
         renderShell();
       };
     });
     return;
   }
 
-  // 2. PENDAFTARAN BARU (ADMIN)
+  // 2. PENDAFTARAN BARU (ADMIN + FILTER PENCARIAN)
   if(activeMenu === 'Pendaftaran Baru'){
-    const list = db.Pendaftaran_Online || [];
+    const rawList = db.Pendaftaran_Online || [];
+    const list = rawList.filter(r => {
+      const matchQ = !searchQuery ||
+        String(r.nama_lengkap).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        String(r.no_reg).toLowerCase().includes(searchQuery.toLowerCase());
+      const matchSt = statusFilter === 'Semua' || r.status_pendaftaran === statusFilter;
+      return matchQ && matchSt;
+    });
+
     const rows = list.map(r => {
       const isPending = r.status_pendaftaran === 'Menunggu Verifikasi';
       const hasAkta = r.link_akta && String(r.link_akta).startsWith('http');
@@ -2069,28 +2145,42 @@ function renderPage(){
       `<button class="btn primary" id="btnOpenPublicForm">＋ Buka Form Pendaftaran</button>`
     ) + `
       <section class="card">
+        <div class="filter-bar">
+          <input id="inpSearchReg" value="${esc(searchQuery)}" placeholder="🔍 Cari nama calon atlet atau No. Reg...">
+          <select id="selStatusReg">
+            <option value="Semua" ${statusFilter === 'Semua' ? 'selected' : ''}>Semua Status</option>
+            <option value="Menunggu Verifikasi" ${statusFilter === 'Menunggu Verifikasi' ? 'selected' : ''}>⏳ Menunggu Verifikasi</option>
+            <option value="Diterima" ${statusFilter === 'Diterima' ? 'selected' : ''}>✅ Diterima</option>
+          </select>
+        </div>
         ${renderTable(['No. Reg & Tgl', 'Calon Atlet', 'Program & Sesi', 'Berkas Lampiran', 'Status', 'Bukti PDF & Aksi'], rows)}
       </section>
     `;
 
+    document.querySelector('#inpSearchReg').oninput = e => { searchQuery = e.target.value; renderPage(); };
+    document.querySelector('#selStatusReg').onchange = e => { statusFilter = e.target.value; renderPage(); };
+
     document.querySelector('#btnOpenPublicForm').onclick = () => {
-      currentUser = null;
+      setActiveSession(null);
       publicView = 'register';
       renderPublic();
     };
 
     main.querySelectorAll('[data-pdfreg]').forEach(b => {
       b.onclick = () => {
-        const r = list.find(x => String(x.id) === b.dataset.pdfreg);
+        const r = rawList.find(x => String(x.id) === b.dataset.pdfreg);
         if(r) openRegistrationPdfModal(r, false);
       };
     });
 
     main.querySelectorAll('[data-acceptreg]').forEach(b => {
       b.onclick = async () => {
-        const r = list.find(x => String(x.id) === b.dataset.acceptreg);
+        const r = rawList.find(x => String(x.id) === b.dataset.acceptreg);
         if(!r) return;
         if(!confirm(`Terima ${r.nama_lengkap} sebagai atlet dan buatkan akun login otomatis?`)) return;
+
+        b.disabled = true;
+        b.textContent = '⏳ Memproses...';
 
         r.status_pendaftaran = 'Diterima';
         const baseUname = String(r.nama_panggilan || r.nama_lengkap).toLowerCase().replace(/[^a-z0-9]/g, '') + Math.floor(10 + Math.random() * 89);
@@ -2146,7 +2236,418 @@ function renderPage(){
     return;
   }
 
-  // 3. PUSAT PENGATURAN SELURUH APLIKASI (ADMIN)
+  // 3. ABSENSI KOLAM (+ CHECKLIST MASSAL CEPAT PER SESI)
+  if(activeMenu === 'Absensi Kolam'){
+    const rawList = isAtlet ? (db.Absensi_Kolam || []).filter(a => a.nama_atlet === currentUser.nama) : (db.Absensi_Kolam || []);
+    const list = rawList.filter(a => !searchQuery || String(a.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()));
+
+    const addBtn = isCoachOrAdmin ? `
+      <button class="btn teal" id="btnBulkAbs">✅ Absensi Cepat (Checklist Semua Atlet)</button>
+      <button class="btn primary" id="btnAddAbs">＋ Catat 1 Atlet</button>
+    ` : '';
+
+    const rows = list.map(a => `
+      <tr>
+        <td><b>${fmtDate(a.tanggal)}</b></td>
+        <td><b>${esc(a.nama_atlet)}</b></td>
+        <td><span class="badge info">${esc(a.sesi)}</span></td>
+        <td><span class="badge ${a.status === 'Hadir' ? 'ok' : (a.status === 'Izin' ? 'warn' : 'danger')}">${esc(a.status)}</span></td>
+        <td>${esc(a.catatan || '—')}</td>
+        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delabs="${esc(a.id)}">Hapus</button></td>` : ''}
+      </tr>
+    `);
+
+    main.innerHTML = pageHead('Jurnal Kehadiran Latihan Kolam 📋', 'Rekap absensi atlet per sesi latihan.', addBtn) + `
+      <section class="card">
+        ${!isAtlet ? `
+          <div class="filter-bar">
+            <input id="inpSearchAbs" value="${esc(searchQuery)}" placeholder="🔍 Cari nama atlet...">
+          </div>
+        ` : ''}
+        ${renderTable(['Tanggal', 'Nama Atlet', 'Sesi Latihan', 'Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}
+      </section>
+    `;
+
+    if(document.querySelector('#inpSearchAbs')){
+      document.querySelector('#inpSearchAbs').oninput = e => { searchQuery = e.target.value; renderPage(); };
+    }
+
+    // Modal Absensi Massal (Checklist Cepat)
+    if(document.querySelector('#btnBulkAbs')){
+      document.querySelector('#btnBulkAbs').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        if(!athletes.length){ alert('Belum ada atlet terdaftar.'); return; }
+
+        dialog('✅ Absensi Cepat Seluruh Atlet', `
+          <form id="formBulkAbs">
+            <div class="grid2">
+              <div class="field"><label>Tanggal Latihan</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+              <div class="field"><label>Sesi Latihan</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
+            </div>
+            <div class="field"><label>Catatan Program Sesi Ini (Berlaku untuk yang Hadir)</label><input name="catatan" placeholder="Contoh: Pemanasan 400m + Teknik Gaya Bebas 1.200m"></div>
+            <div class="tablewrap" style="max-height:310px;border:1px solid var(--line);border-radius:12px;margin-bottom:14px">
+              <table style="min-width:420px">
+                <thead><tr><th>Nama Atlet</th><th>Kelompok Umur</th><th>Status Kehadiran</th></tr></thead>
+                <tbody>
+                  ${athletes.map((a, idx) => `
+                    <tr>
+                      <td><b>${esc(a.nama)}</b><input type="hidden" name="nama_${idx}" value="${esc(a.nama)}"></td>
+                      <td><small>${esc(a.kelompok_umur || '-')}</small></td>
+                      <td>
+                        <select name="st_${idx}" style="padding:5px 8px">
+                          <option value="Hadir" selected>✅ Hadir</option>
+                          <option value="Izin">🟡 Izin</option>
+                          <option value="Sakit">🟠 Sakit</option>
+                          <option value="Alpa">🔴 Alpa</option>
+                        </select>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <button type="submit" id="btnSaveBulkAbs" class="btn primary" style="width:100%">💾 Simpan Absensi ${athletes.length} Atlet Sekaligus</button>
+          </form>
+        `, async (fd, modal) => {
+          const btn = modal.querySelector('#btnSaveBulkAbs');
+          btn.disabled = true;
+          btn.textContent = '⏳ Menyimpan ke Google Sheets...';
+
+          const tgl = fd.get('tanggal');
+          const sesi = fd.get('sesi');
+          const catUmum = fd.get('catatan');
+          const batchRows = [];
+
+          athletes.forEach((a, idx) => {
+            const st = fd.get(`st_${idx}`);
+            const row = {
+              id: `abs-${Date.now()}-${idx}`,
+              tanggal: tgl,
+              nama_atlet: fd.get(`nama_${idx}`),
+              sesi,
+              status: st,
+              catatan: st === 'Hadir' ? catUmum : '-'
+            };
+            batchRows.push(row);
+            db.Absensi_Kolam.unshift(row);
+          });
+
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'bulk_add', rows: batchRows });
+        }, '680px');
+      };
+    }
+
+    if(document.querySelector('#btnAddAbs')){
+      document.querySelector('#btnAddAbs').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        dialog('Catat Kehadiran Latihan', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="nama_atlet" required>${athletes.map(a => `<option value="${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
+              <div class="field"><label>Sesi</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
+            </div>
+            <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
+            <div class="field"><label>Catatan Latihan</label><input name="catatan" placeholder="Contoh: Total jarak 1.500m"></div>
+            <button class="btn primary" style="width:100%">💾 Simpan Absensi</button>
+          </form>
+        `, async (fd, modal) => {
+          const row = { id: 'abs-' + Date.now(), tanggal: fd.get('tanggal'), nama_atlet: fd.get('nama_atlet'), sesi: fd.get('sesi'), status: fd.get('status'), catatan: fd.get('catatan') };
+          db.Absensi_Kolam.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'add', row });
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-delabs]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus data absensi ini?')){
+          const id = b.dataset.delabs;
+          db.Absensi_Kolam = db.Absensi_Kolam.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 4. IURAN BULANAN (+ GENERATE TAGIHAN MASSAL & FILTER)
+  if(activeMenu === 'Iuran Bulanan'){
+    const rawList = isAtlet
+      ? (db.Iuran_Bulanan || []).filter(i => String(i.id_atlet) === String(currentUser.id) || i.nama_atlet === currentUser.nama)
+      : (db.Iuran_Bulanan || []);
+
+    const list = rawList.filter(i => {
+      const matchQ = !searchQuery ||
+        String(i.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()) ||
+        String(i.bulan).toLowerCase().includes(searchQuery.toLowerCase());
+      const matchSt = statusFilter === 'Semua' || i.status_bayar === statusFilter;
+      return matchQ && matchSt;
+    });
+
+    const isAdmin = currentUser.peran === 'Admin';
+    const addBtn = isAdmin ? `
+      <button class="btn teal" id="btnBulkSpp">⚡ Terbitkan Tagihan Massal</button>
+      <button class="btn primary" id="btnAddSpp">＋ Tagihan 1 Atlet</button>
+    ` : '';
+
+    const rows = list.map(i => {
+      const lunas = i.status_bayar === 'Lunas';
+      return `
+        <tr>
+          <td><b>${esc(i.nama_atlet)}</b></td>
+          <td>${esc(i.bulan)}</td>
+          <td><b>${fmtRupiah(i.nominal)}</b></td>
+          <td><span class="badge ${lunas ? 'ok' : 'danger'}">${lunas ? '✅ Lunas' : '⏳ Belum Lunas'}</span></td>
+          <td>${lunas ? `${fmtDate(i.tanggal_bayar)} (${esc(i.metode)})` : '—'}</td>
+          <td>
+            <div class="row">
+              <button class="btn small primary" data-invoice="${esc(i.id)}">📄 Invoice PDF</button>
+              ${isAdmin && !lunas ? `<button class="btn small teal" data-lunasi="${esc(i.id)}">✔️ Lunasi</button>` : ''}
+              ${isAdmin ? `<button class="btn small danger" data-delspp="${esc(i.id)}">Hapus</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    main.innerHTML = pageHead(
+      isAtlet ? 'Invoice & Status Iuran Bulanan Saya 💳' : 'Administrasi Iuran Bulanan & Invoice PDF 💳',
+      'Terbitkan tagihan bulanan secara massal atau per atlet, lalu unduh invoice PDF resmi.',
+      addBtn
+    ) + `
+      <section class="card">
+        <div class="filter-bar">
+          <input id="inpSearchSpp" value="${esc(searchQuery)}" placeholder="🔍 Cari nama atlet atau bulan...">
+          <select id="selStatusSpp">
+            <option value="Semua" ${statusFilter === 'Semua' ? 'selected' : ''}>Semua Status Bayar</option>
+            <option value="Belum Lunas" ${statusFilter === 'Belum Lunas' ? 'selected' : ''}>⏳ Belum Lunas</option>
+            <option value="Lunas" ${statusFilter === 'Lunas' ? 'selected' : ''}>✅ Lunas</option>
+          </select>
+        </div>
+        ${renderTable(['Nama Atlet', 'Periode Bulan', 'Nominal', 'Status', 'Tanggal & Metode', 'Invoice & Aksi'], rows)}
+      </section>
+    `;
+
+    document.querySelector('#inpSearchSpp').oninput = e => { searchQuery = e.target.value; renderPage(); };
+    document.querySelector('#selStatusSpp').onchange = e => { statusFilter = e.target.value; renderPage(); };
+
+    main.querySelectorAll('[data-invoice]').forEach(b => {
+      b.onclick = () => {
+        const item = rawList.find(x => String(x.id) === b.dataset.invoice);
+        if(item) openInvoiceModal(item);
+      };
+    });
+
+    // Generate Tagihan Massal
+    if(document.querySelector('#btnBulkSpp')){
+      document.querySelector('#btnBulkSpp').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        const defNominal = getSetting('nominal_iuran_default', '350000');
+        const bulanSekarang = new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+        dialog('⚡ Terbitkan Tagihan Iuran Massal', `
+          <form id="formBulkSpp">
+            <div class="notice" style="margin-top:0;font-size:13px">
+              Sistem akan otomatis membuat tagihan untuk seluruh <b>${athletes.length} atlet aktif</b> (atlet yang sudah memiliki tagihan pada periode tersebut akan dilewati otomatis agar tidak ganda).
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Periode Bulan Tagihan</label><input name="bulan" required value="${esc(bulanSekarang)}"></div>
+              <div class="field"><label>Nominal Iuran (Rp)</label><input name="nominal" type="number" required value="${esc(defNominal)}"></div>
+            </div>
+            <button type="submit" id="btnSubmitBulkSpp" class="btn primary" style="width:100%">⚡ Terbitkan Tagihan Bulan Ini</button>
+          </form>
+        `, async (fd, modal) => {
+          const btn = modal.querySelector('#btnSubmitBulkSpp');
+          const bulan = fd.get('bulan').trim();
+          const nominal = Number(fd.get('nominal'));
+
+          const newBatch = [];
+          athletes.forEach((a, idx) => {
+            const alreadyExists = (db.Iuran_Bulanan || []).some(
+              inv => (String(inv.id_atlet) === String(a.id) || inv.nama_atlet === a.nama) &&
+                     String(inv.bulan).toLowerCase() === bulan.toLowerCase()
+            );
+            if(!alreadyExists){
+              const row = {
+                id: `spp-${Date.now()}-${idx}`,
+                id_atlet: a.id,
+                nama_atlet: a.nama,
+                bulan,
+                nominal,
+                status_bayar: 'Belum Lunas',
+                tanggal_bayar: '-',
+                metode: '-'
+              };
+              newBatch.push(row);
+              db.Iuran_Bulanan.unshift(row);
+            }
+          });
+
+          if(!newBatch.length){
+            alert(`Seluruh atlet sudah memiliki tagihan untuk periode "${bulan}".`);
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = '⏳ Menyimpan Tagihan...';
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'bulk_add', rows: newBatch });
+          toast(`✅ ${newBatch.length} tagihan baru berhasil diterbitkan!`);
+        });
+      };
+    }
+
+    if(document.querySelector('#btnAddSpp')){
+      document.querySelector('#btnAddSpp').onclick = () => {
+        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
+        const defNominal = getSetting('nominal_iuran_default', '350000');
+        dialog('Catat Tagihan / Iuran Bulanan', `
+          <form>
+            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
+            <div class="grid2">
+              <div class="field"><label>Periode Bulan</label><input name="bulan" required value="Desember 2026"></div>
+              <div class="field"><label>Nominal (Rp)</label><input name="nominal" type="number" required value="${esc(defNominal)}"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Status</label><select name="status_bayar"><option value="Belum Lunas">⏳ Belum Lunas (Tagihan)</option><option value="Lunas">✅ Lunas (Kwitansi)</option></select></div>
+              <div class="field"><label>Metode</label><select name="metode"><option>Transfer Bank</option><option>Tunai di Kolam</option><option>QRIS</option><option>-</option></select></div>
+            </div>
+            <button class="btn primary" style="width:100%">💾 Simpan & Buat Invoice</button>
+          </form>
+        `, async (fd, modal) => {
+          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
+          const status = fd.get('status_bayar');
+          const row = {
+            id: 'spp-' + Date.now(),
+            id_atlet: idAtlet,
+            nama_atlet: namaAtlet,
+            bulan: fd.get('bulan'),
+            nominal: Number(fd.get('nominal')),
+            status_bayar: status,
+            tanggal_bayar: status === 'Lunas' ? new Date().toISOString().split('T')[0] : '-',
+            metode: status === 'Lunas' ? fd.get('metode') : '-'
+          };
+          db.Iuran_Bulanan.unshift(row);
+          saveLocal();
+          modal.remove();
+          renderShell();
+          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'add', row });
+          openInvoiceModal(row);
+        });
+      };
+    }
+
+    main.querySelectorAll('[data-lunasi]').forEach(b => {
+      b.onclick = async () => {
+        const item = (db.Iuran_Bulanan || []).find(x => String(x.id) === b.dataset.lunasi);
+        if(!item) return;
+        item.status_bayar = 'Lunas';
+        item.tanggal_bayar = new Date().toISOString().split('T')[0];
+        item.metode = 'Transfer / Tunai';
+        saveLocal();
+        renderShell();
+        await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'update', id: item.id, row: { status_bayar: item.status_bayar, tanggal_bayar: item.tanggal_bayar, metode: item.metode } });
+      };
+    });
+
+    main.querySelectorAll('[data-delspp]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus tagihan ini?')){
+          const id = b.dataset.delspp;
+          db.Iuran_Bulanan = db.Iuran_Bulanan.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 5. ANGGOTA & PELATIH (+ PENCARIAN CEPAT)
+  if(activeMenu === 'Anggota & Pelatih'){
+    const rawList = db.Pengguna || [];
+    const list = rawList.filter(u =>
+      !searchQuery ||
+      String(u.nama).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(u.kelompok_umur).toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const rows = list.map(u => `
+      <tr>
+        <td><b>${esc(u.nama)}</b></td>
+        <td><code>${esc(u.username)}</code></td>
+        <td><span class="badge ${u.peran === 'Admin' ? 'warn' : (u.peran === 'Pelatih' ? 'info' : 'ok')}">${esc(u.peran)}</span></td>
+        <td>${esc(u.kelompok_umur || '-')}</td>
+        <td>${esc(u.no_hp || '-')}</td>
+        <td>${u.id !== 'u-admin' ? `<button class="btn small danger" data-delusr="${esc(u.id)}">Hapus</button>` : '<small style="color:var(--muted)">Utama</small>'}</td>
+      </tr>
+    `);
+
+    main.innerHTML = pageHead('Data Atlet, Pelatih & Admin 👥', 'Kelola daftar anggota perenang dan akses login.', `<button class="btn primary" id="btnAddUsr">＋ Tambah Anggota</button>`) + `
+      <section class="card">
+        <div class="filter-bar">
+          <input id="inpSearchUsr" value="${esc(searchQuery)}" placeholder="🔍 Cari nama anggota atau Kelompok Umur...">
+        </div>
+        ${renderTable(['Nama Lengkap', 'Username', 'Peran', 'Kelompok Umur', 'No. HP / WA', 'Aksi'], rows)}
+      </section>
+    `;
+
+    document.querySelector('#inpSearchUsr').oninput = e => { searchQuery = e.target.value; renderPage(); };
+
+    document.querySelector('#btnAddUsr').onclick = () => {
+      dialog('Tambah Anggota / Pelatih', `
+        <form>
+          <div class="field"><label>Nama Lengkap</label><input name="nama" required></div>
+          <div class="grid2">
+            <div class="field"><label>Username</label><input name="username" required></div>
+            <div class="field"><label>Password</label><input name="password" required value="atlet123"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label>Peran</label><select name="peran"><option value="Atlet">🏊 Atlet</option><option value="Pelatih">⏱️ Pelatih</option><option value="Admin">👑 Admin</option></select></div>
+            <div class="field"><label>Kelompok Umur</label><select name="kelompok_umur"><option>Pemula / Usia Dini (4-7 Tahun)</option><option>KU-5 (8-9 Tahun)</option><option>KU-4 (10-11 Tahun)</option><option>KU-3 (12-13 Tahun)</option><option>KU-2 (14-15 Tahun)</option><option>KU-1 (16-18 Tahun)</option><option>-</option></select></div>
+          </div>
+          <div class="field"><label>No. WhatsApp</label><input name="no_hp" placeholder="0812xxxxxxxx"></div>
+          <button class="btn primary" style="width:100%">💾 Simpan Akun</button>
+        </form>
+      `, async (fd, modal) => {
+        const uname = fd.get('username').trim();
+        if((db.Pengguna || []).some(x => String(x.username).trim() === uname)){ alert('Username sudah dipakai!'); return; }
+        const row = { id: 'u-' + Date.now(), nama: fd.get('nama'), username: uname, password: fd.get('password'), peran: fd.get('peran'), kelompok_umur: fd.get('kelompok_umur'), no_hp: fd.get('no_hp') };
+        db.Pengguna.push(row);
+        saveLocal();
+        modal.remove();
+        renderShell();
+        await pushToCloud({ sheet: 'Pengguna', action: 'add', row });
+      });
+    };
+
+    main.querySelectorAll('[data-delusr]').forEach(b => {
+      b.onclick = async () => {
+        if(confirm('Hapus pengguna ini?')){
+          const id = b.dataset.delusr;
+          db.Pengguna = db.Pengguna.filter(x => String(x.id) !== id);
+          saveLocal();
+          renderShell();
+          await pushToCloud({ sheet: 'Pengguna', action: 'delete', id });
+        }
+      };
+    });
+    return;
+  }
+
+  // 6. PUSAT PENGATURAN SELURUH APLIKASI (ADMIN)
   if(activeMenu === 'Pengaturan'){
     const curLogo = getSetting('logo_klub', '');
     const curPrimary = getSetting('tema_warna', '#0284c7');
@@ -2287,7 +2788,7 @@ function renderPage(){
             <div class="grid3">
               <div class="field"><label>Nama Tampilan Admin</label><input name="nama" value="${esc(adminAcc.nama)}" required></div>
               <div class="field"><label>Username Login</label><input name="username" value="${esc(adminAcc.username)}" required></div>
-              <div class="field"><label>Kata Sandi Baru</label><input name="password" value="${esc(adminAcc.password)}" required></div>
+              <div class="field"><label>Kata Sandi Baru</label><input name="password" type="password" placeholder="Isi password baru" required></div>
             </div>
             <button type="submit" class="btn primary">🔐 Perbarui Akun Admin</button>
           </form>
@@ -2307,7 +2808,6 @@ function renderPage(){
       ` : ''}
     `;
 
-    // Tab switching
     main.querySelectorAll('[data-stab]').forEach(b => {
       b.onclick = () => {
         settingsTab = b.dataset.stab;
@@ -2315,7 +2815,6 @@ function renderPage(){
       };
     });
 
-    // Tab 1: Umum
     if(document.querySelector('#formSetUmum')){
       document.querySelector('#formSetUmum').onsubmit = async e => {
         e.preventDefault();
@@ -2328,7 +2827,6 @@ function renderPage(){
       };
     }
 
-    // Tab 2: Tampilan
     if(document.querySelector('#inpLogoFile')){
       document.querySelector('#inpLogoFile').onchange = async e => {
         const file = e.target.files[0];
@@ -2393,7 +2891,6 @@ function renderPage(){
       }
     }
 
-    // Tab 3: Pendaftaran
     if(document.querySelector('#formSetReg')){
       document.querySelector('#formSetReg').onsubmit = async e => {
         e.preventDefault();
@@ -2405,7 +2902,6 @@ function renderPage(){
       };
     }
 
-    // Tab 4: Keuangan
     if(document.querySelector('#formSetKeu')){
       document.querySelector('#formSetKeu').onsubmit = async e => {
         e.preventDefault();
@@ -2416,21 +2912,24 @@ function renderPage(){
       };
     }
 
-    // Tab 5: Sistem & Admin
     if(document.querySelector('#formSetAdmin')){
       document.querySelector('#formSetAdmin').onsubmit = async e => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         adminAcc.nama = fd.get('nama').trim();
         adminAcc.username = fd.get('username').trim();
-        adminAcc.password = fd.get('password');
-        if(currentUser.id === adminAcc.id) currentUser = adminAcc;
+        const newPass = fd.get('password');
+        if(currentUser.id === adminAcc.id){
+          currentUser.nama = adminAcc.nama;
+          currentUser.username = adminAcc.username;
+          setActiveSession(currentUser);
+        }
         saveLocal();
         await pushToCloud({
           sheet: 'Pengguna',
           action: 'update',
           id: adminAcc.id,
-          row: { nama: adminAcc.nama, username: adminAcc.username, password: adminAcc.password }
+          row: { nama: adminAcc.nama, username: adminAcc.username, password: newPass }
         });
         toast('🔐 Kredensial Admin diperbarui!');
         renderShell();
@@ -2458,7 +2957,7 @@ function renderPage(){
     return;
   }
 
-  // 4. PROFIL KLUB
+  // 7. PROFIL KLUB
   if(activeMenu === 'Profil Klub'){
     main.innerHTML = pageHead('Profil Klub Renang 🏊', 'Identitas resmi dan fasilitas pembinaan atlet.') + `
       <section class="card">
@@ -2494,7 +2993,7 @@ function renderPage(){
     return;
   }
 
-  // 5. PROGRAM LATIHAN
+  // 8. PROGRAM LATIHAN
   if(activeMenu === 'Program Latihan'){
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddProg">＋ Tambah Program</button>` : '';
     main.innerHTML = pageHead('Program & Kelas Renang 🌊', 'Jenjang pembinaan teknik renang dari dasar hingga tim prestasi.', addBtn) + `
@@ -2565,7 +3064,7 @@ function renderPage(){
     return;
   }
 
-  // 6. MATERI TEKNIK
+  // 9. MATERI TEKNIK
   if(activeMenu === 'Materi Teknik'){
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddMat">＋ Tambah Materi Teknik</button>` : '';
     const rows = (db.Materi_Teknik || []).map(m => {
@@ -2652,11 +3151,16 @@ function renderPage(){
     return;
   }
 
-  // 7. EVALUASI & REKOR
+  // 10. EVALUASI & REKOR
   if(activeMenu === 'Evaluasi & Rekor'){
-    const list = isAtlet
+    const rawList = isAtlet
       ? (db.Evaluasi_Rekor || []).filter(r => String(r.id_atlet) === String(currentUser.id) || r.nama_atlet === currentUser.nama)
       : (db.Evaluasi_Rekor || []);
+    const list = rawList.filter(r =>
+      !searchQuery ||
+      String(r.nama_atlet).toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(r.nomor_lomba).toLowerCase().includes(searchQuery.toLowerCase())
+    );
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddRekor">＋ Input Catatan Waktu & Evaluasi</button>` : '';
 
     const rows = list.map(r => `
@@ -2674,8 +3178,15 @@ function renderPage(){
     `);
 
     main.innerHTML = pageHead(isAtlet ? 'Rekor Waktu (Personal Best) Saya ⏱️' : 'Evaluasi Teknik & Catatan Waktu Atlet ⏱️', 'Pencatatan waktu tempuh resmi dan penilaian teknik gerakan.', addBtn) + `
-      <section class="card">${renderTable(['Atlet & Tanggal', 'Nomor Lomba', 'Catatan Waktu', 'Teknik & Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}</section>
+      <section class="card">
+        <div class="filter-bar">
+          <input id="inpSearchRekor" value="${esc(searchQuery)}" placeholder="🔍 Cari nama atlet atau nomor lomba (misal: 50m)...">
+        </div>
+        ${renderTable(['Atlet & Tanggal', 'Nomor Lomba', 'Catatan Waktu', 'Teknik & Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}
+      </section>
     `;
+
+    document.querySelector('#inpSearchRekor').oninput = e => { searchQuery = e.target.value; renderPage(); };
 
     if(document.querySelector('#btnAddRekor')){
       document.querySelector('#btnAddRekor').onclick = () => {
@@ -2730,175 +3241,7 @@ function renderPage(){
     return;
   }
 
-  // 8. ABSENSI KOLAM
-  if(activeMenu === 'Absensi Kolam'){
-    const list = isAtlet ? (db.Absensi_Kolam || []).filter(a => a.nama_atlet === currentUser.nama) : (db.Absensi_Kolam || []);
-    const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddAbs">＋ Catat Kehadiran Kolam</button>` : '';
-    const rows = list.map(a => `
-      <tr>
-        <td><b>${fmtDate(a.tanggal)}</b></td>
-        <td><b>${esc(a.nama_atlet)}</b></td>
-        <td><span class="badge info">${esc(a.sesi)}</span></td>
-        <td><span class="badge ${a.status === 'Hadir' ? 'ok' : (a.status === 'Izin' ? 'warn' : 'danger')}">${esc(a.status)}</span></td>
-        <td>${esc(a.catatan || '—')}</td>
-        ${isCoachOrAdmin ? `<td><button class="btn small danger" data-delabs="${esc(a.id)}">Hapus</button></td>` : ''}
-      </tr>
-    `);
-
-    main.innerHTML = pageHead('Jurnal Kehadiran Latihan Kolam 📋', 'Rekap absensi atlet per sesi latihan.', addBtn) + `
-      <section class="card">${renderTable(['Tanggal', 'Nama Atlet', 'Sesi Latihan', 'Status', 'Catatan Pelatih', ...(isCoachOrAdmin ? ['Aksi'] : [])], rows)}</section>
-    `;
-
-    if(document.querySelector('#btnAddAbs')){
-      document.querySelector('#btnAddAbs').onclick = () => {
-        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
-        dialog('Catat Kehadiran Latihan', `
-          <form>
-            <div class="field"><label>Pilih Atlet</label><select name="nama_atlet" required>${athletes.map(a => `<option value="${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
-            <div class="grid2">
-              <div class="field"><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toISOString().split('T')[0]}"></div>
-              <div class="field"><label>Sesi</label><select name="sesi"><option>Pagi (06.00 - 08.00)</option><option selected>Sore (16.00 - 18.00)</option><option>Akhir Pekan</option></select></div>
-            </div>
-            <div class="field"><label>Status</label><select name="status"><option>Hadir</option><option>Izin</option><option>Sakit</option><option>Alpa</option></select></div>
-            <div class="field"><label>Catatan Latihan</label><input name="catatan" placeholder="Contoh: Total jarak 1.500m"></div>
-            <button class="btn primary" style="width:100%">💾 Simpan Absensi</button>
-          </form>
-        `, async (fd, modal) => {
-          const row = { id: 'abs-' + Date.now(), tanggal: fd.get('tanggal'), nama_atlet: fd.get('nama_atlet'), sesi: fd.get('sesi'), status: fd.get('status'), catatan: fd.get('catatan') };
-          db.Absensi_Kolam.unshift(row);
-          saveLocal();
-          modal.remove();
-          renderShell();
-          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'add', row });
-        });
-      };
-    }
-
-    main.querySelectorAll('[data-delabs]').forEach(b => {
-      b.onclick = async () => {
-        if(confirm('Hapus data absensi ini?')){
-          const id = b.dataset.delabs;
-          db.Absensi_Kolam = db.Absensi_Kolam.filter(x => String(x.id) !== id);
-          saveLocal();
-          renderShell();
-          await pushToCloud({ sheet: 'Absensi_Kolam', action: 'delete', id });
-        }
-      };
-    });
-    return;
-  }
-
-  // 9. IURAN BULANAN & INVOICE PDF
-  if(activeMenu === 'Iuran Bulanan'){
-    const list = isAtlet
-      ? (db.Iuran_Bulanan || []).filter(i => String(i.id_atlet) === String(currentUser.id) || i.nama_atlet === currentUser.nama)
-      : (db.Iuran_Bulanan || []);
-    const isAdmin = currentUser.peran === 'Admin';
-    const addBtn = isAdmin ? `<button class="btn primary" id="btnAddSpp">＋ Buat Tagihan Iuran</button>` : '';
-
-    const rows = list.map(i => {
-      const lunas = i.status_bayar === 'Lunas';
-      return `
-        <tr>
-          <td><b>${esc(i.nama_atlet)}</b></td>
-          <td>${esc(i.bulan)}</td>
-          <td><b>${fmtRupiah(i.nominal)}</b></td>
-          <td><span class="badge ${lunas ? 'ok' : 'danger'}">${lunas ? '✅ Lunas' : '⏳ Belum Lunas'}</span></td>
-          <td>${lunas ? `${fmtDate(i.tanggal_bayar)} (${esc(i.metode)})` : '—'}</td>
-          <td>
-            <div class="row">
-              <button class="btn small primary" data-invoice="${esc(i.id)}">📄 Invoice PDF</button>
-              ${isAdmin && !lunas ? `<button class="btn small teal" data-lunasi="${esc(i.id)}">✔️ Lunasi</button>` : ''}
-              ${isAdmin ? `<button class="btn small danger" data-delspp="${esc(i.id)}">Hapus</button>` : ''}
-            </div>
-          </td>
-        </tr>
-      `;
-    });
-
-    main.innerHTML = pageHead(
-      isAtlet ? 'Invoice & Status Iuran Bulanan Saya 💳' : 'Administrasi Iuran Bulanan & Invoice PDF 💳',
-      'Klik tombol Invoice PDF untuk melihat pratinjau lengkap, mengunduh file .pdf, dan mengirim ke WhatsApp.',
-      addBtn
-    ) + `
-      <section class="card">${renderTable(['Nama Atlet', 'Periode Bulan', 'Nominal', 'Status', 'Tanggal & Metode', 'Invoice & Aksi'], rows)}</section>
-    `;
-
-    main.querySelectorAll('[data-invoice]').forEach(b => {
-      b.onclick = () => {
-        const item = list.find(x => String(x.id) === b.dataset.invoice);
-        if(item) openInvoiceModal(item);
-      };
-    });
-
-    if(document.querySelector('#btnAddSpp')){
-      document.querySelector('#btnAddSpp').onclick = () => {
-        const athletes = (db.Pengguna || []).filter(u => u.peran === 'Atlet');
-        const defNominal = getSetting('nominal_iuran_default', '350000');
-        dialog('Catat Tagihan / Iuran Bulanan', `
-          <form>
-            <div class="field"><label>Pilih Atlet</label><select name="atlet" required>${athletes.map(a => `<option value="${esc(a.id)}|${esc(a.nama)}">${esc(a.nama)}</option>`).join('')}</select></div>
-            <div class="grid2">
-              <div class="field"><label>Periode Bulan</label><input name="bulan" required value="Desember 2026"></div>
-              <div class="field"><label>Nominal (Rp)</label><input name="nominal" type="number" required value="${esc(defNominal)}"></div>
-            </div>
-            <div class="grid2">
-              <div class="field"><label>Status</label><select name="status_bayar"><option value="Belum Lunas">⏳ Belum Lunas (Tagihan)</option><option value="Lunas">✅ Lunas (Kwitansi)</option></select></div>
-              <div class="field"><label>Metode</label><select name="metode"><option>Transfer Bank</option><option>Tunai di Kolam</option><option>QRIS</option><option>-</option></select></div>
-            </div>
-            <button class="btn primary" style="width:100%">💾 Simpan & Buat Invoice</button>
-          </form>
-        `, async (fd, modal) => {
-          const [idAtlet, namaAtlet] = fd.get('atlet').split('|');
-          const status = fd.get('status_bayar');
-          const row = {
-            id: 'spp-' + Date.now(),
-            id_atlet: idAtlet,
-            nama_atlet: namaAtlet,
-            bulan: fd.get('bulan'),
-            nominal: Number(fd.get('nominal')),
-            status_bayar: status,
-            tanggal_bayar: status === 'Lunas' ? new Date().toISOString().split('T')[0] : '-',
-            metode: status === 'Lunas' ? fd.get('metode') : '-'
-          };
-          db.Iuran_Bulanan.unshift(row);
-          saveLocal();
-          modal.remove();
-          renderShell();
-          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'add', row });
-          openInvoiceModal(row);
-        });
-      };
-    }
-
-    main.querySelectorAll('[data-lunasi]').forEach(b => {
-      b.onclick = async () => {
-        const item = (db.Iuran_Bulanan || []).find(x => String(x.id) === b.dataset.lunasi);
-        if(!item) return;
-        item.status_bayar = 'Lunas';
-        item.tanggal_bayar = new Date().toISOString().split('T')[0];
-        item.metode = 'Transfer / Tunai';
-        saveLocal();
-        renderShell();
-        await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'update', id: item.id, row: { status_bayar: item.status_bayar, tanggal_bayar: item.tanggal_bayar, metode: item.metode } });
-      };
-    });
-
-    main.querySelectorAll('[data-delspp]').forEach(b => {
-      b.onclick = async () => {
-        if(confirm('Hapus tagihan ini?')){
-          const id = b.dataset.delspp;
-          db.Iuran_Bulanan = db.Iuran_Bulanan.filter(x => String(x.id) !== id);
-          saveLocal();
-          renderShell();
-          await pushToCloud({ sheet: 'Iuran_Bulanan', action: 'delete', id });
-        }
-      };
-    });
-    return;
-  }
-
-  // 10. JADWAL & LOMBA
+  // 11. JADWAL & LOMBA
   if(activeMenu === 'Jadwal & Lomba'){
     const addBtn = isCoachOrAdmin ? `<button class="btn primary" id="btnAddJdw">＋ Tambah Agenda</button>` : '';
     const sorted = [...(db.Jadwal_Kejuaraan || [])].sort((a,b) => String(a.tanggal).localeCompare(String(b.tanggal)));
@@ -2952,64 +3295,6 @@ function renderPage(){
     });
     return;
   }
-
-  // 11. ANGGOTA & PELATIH
-  if(activeMenu === 'Anggota & Pelatih'){
-    const rows = (db.Pengguna || []).map(u => `
-      <tr>
-        <td><b>${esc(u.nama)}</b></td>
-        <td><code>${esc(u.username)}</code></td>
-        <td><span class="badge ${u.peran === 'Admin' ? 'warn' : (u.peran === 'Pelatih' ? 'info' : 'ok')}">${esc(u.peran)}</span></td>
-        <td>${esc(u.kelompok_umur || '-')}</td>
-        <td>${esc(u.no_hp || '-')}</td>
-        <td>${u.id !== 'u-admin' ? `<button class="btn small danger" data-delusr="${esc(u.id)}">Hapus</button>` : '<small style="color:var(--muted)">Utama</small>'}</td>
-      </tr>
-    `);
-
-    main.innerHTML = pageHead('Data Atlet, Pelatih & Admin 👥', 'Kelola daftar anggota perenang dan akses login.', `<button class="btn primary" id="btnAddUsr">＋ Tambah Anggota</button>`) + `
-      <section class="card">${renderTable(['Nama Lengkap', 'Username', 'Peran', 'Kelompok Umur', 'No. HP / WA', 'Aksi'], rows)}</section>
-    `;
-
-    document.querySelector('#btnAddUsr').onclick = () => {
-      dialog('Tambah Anggota / Pelatih', `
-        <form>
-          <div class="field"><label>Nama Lengkap</label><input name="nama" required></div>
-          <div class="grid2">
-            <div class="field"><label>Username</label><input name="username" required></div>
-            <div class="field"><label>Password</label><input name="password" required value="atlet123"></div>
-          </div>
-          <div class="grid2">
-            <div class="field"><label>Peran</label><select name="peran"><option value="Atlet">🏊 Atlet</option><option value="Pelatih">⏱️ Pelatih</option><option value="Admin">👑 Admin</option></select></div>
-            <div class="field"><label>Kelompok Umur</label><select name="kelompok_umur"><option>Pemula / Usia Dini (4-7 Tahun)</option><option>KU-5 (8-9 Tahun)</option><option>KU-4 (10-11 Tahun)</option><option>KU-3 (12-13 Tahun)</option><option>KU-2 (14-15 Tahun)</option><option>KU-1 (16-18 Tahun)</option><option>-</option></select></div>
-          </div>
-          <div class="field"><label>No. WhatsApp</label><input name="no_hp" placeholder="0812xxxxxxxx"></div>
-          <button class="btn primary" style="width:100%">💾 Simpan Akun</button>
-        </form>
-      `, async (fd, modal) => {
-        const uname = fd.get('username').trim();
-        if((db.Pengguna || []).some(x => String(x.username).trim() === uname)){ alert('Username sudah dipakai!'); return; }
-        const row = { id: 'u-' + Date.now(), nama: fd.get('nama'), username: uname, password: fd.get('password'), peran: fd.get('peran'), kelompok_umur: fd.get('kelompok_umur'), no_hp: fd.get('no_hp') };
-        db.Pengguna.push(row);
-        saveLocal();
-        modal.remove();
-        renderShell();
-        await pushToCloud({ sheet: 'Pengguna', action: 'add', row });
-      });
-    };
-
-    main.querySelectorAll('[data-delusr]').forEach(b => {
-      b.onclick = async () => {
-        if(confirm('Hapus pengguna ini?')){
-          const id = b.dataset.delusr;
-          db.Pengguna = db.Pengguna.filter(x => String(x.id) !== id);
-          saveLocal();
-          renderShell();
-          await pushToCloud({ sheet: 'Pengguna', action: 'delete', id });
-        }
-      };
-    });
-    return;
-  }
 }
 
 // Inisialisasi
@@ -3018,7 +3303,8 @@ function renderPage(){
   if(apiUrl){
     await syncFromCloud(true);
   }
-  renderPublic();
+  if(currentUser) renderShell();
+  else renderPublic();
 })();
 
 })();
